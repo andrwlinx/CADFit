@@ -91,7 +91,20 @@ def heldout():
         put('hSection', f(st.mean(vals)))
     else:
         pending('hSection', 'section-only control (running)')
-    pending('hRejudge', 'independent rejudge (running)')
+    # Independent rejudge (seed 1, 4x samples, same executed STLs): largest change of any arm mean and
+    # of any contrast between the original-judge stats and the rejudged stats.
+    prj = load('heldout', 'h2_primary_rejudged.json')
+    srj = load('heldout', 'h2_secondary_rejudged.json')
+    if prim and sec and prj and srj:
+        arm = max(abs(o['runs'][k]['mean_gated'] - r['runs'][k]['mean_gated'])
+                  for o, r in ((prim, prj), (sec, srj)) for k in r['runs'] if k in o['runs'])
+        con = max(abs(o['pairs'][k]['diff'] - r['pairs'][k]['diff'])
+                  for o, r in ((prim, prj), (sec, srj)) for k in r['pairs'])
+        put('hRejudge', f(con, 4))
+        put('hRejudgeArm', f(arm, 4))
+        put('hRejudgeMinLo', f(min(r['pairs'][k]['ci95'][0] for r in (prj, srj) for k in r['pairs']), 4, True))
+    else:
+        pending('hRejudge', 'independent rejudge (running)')
     pending('hSurface', 'surface agreement (running)')
     tc = [load('heldout', f'h2s{s}_v3_trim_common.json') for s in range(3)]
     if all(tc):

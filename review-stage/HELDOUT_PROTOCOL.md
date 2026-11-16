@@ -144,3 +144,14 @@ validity rates and "valid in every repeat" are reported.
   1,188 records). Resubmitted: surface 28918331, trimcommon0 28918332, rejudge3 28918333, stats3 28918334.
   Common-protocol trim replay: seed 1 0.9478 (300 valid) and seed 2 0.9458 (299 valid), equal to the
   trim stage's own records for those seeds.
+- **2026-11-16.** trimcommon0 (28918332) completed 2026-11-14: seed 0 0.9415 (299 valid), equal to the
+  trim stage's own record; mean over seeds 0.945, equal to the trim arm. rejudge3 (28918333) completed
+  2026-11-14 with 0 errors on all 11 arm-runs (h2_rejudge.json); stats3 (28918334) wrote
+  h2_primary_rejudged.json and h2_secondary_rejudged.json from the frozen tree h2_src_c3. Against the
+  original judge, no arm mean moves by more than 0.0002 and no contrast by more than 0.0001; all five
+  contrasts keep sign and significance (v3 − v2 +0.0063 → +0.0062, CI lower bound +0.0004). The stats3
+  run also regenerated h2_primary.json / h2_secondary.json, identical to the committed *_local copies.
+  surface (28918331) hit its 2-day limit 2026-11-15 after ~1,715 of 3,300 part scores (seed 0 all arms,
+  h2s1_v2, part of h2s1_v3; detail_scores.py caches each part). Resubmitted unchanged as 29360556 with
+  the time limit cut to 8 h to fit before the 2026-11-17 monthly maintenance; a further 2-day run
+  follows after maintenance.
