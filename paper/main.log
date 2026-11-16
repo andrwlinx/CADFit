@@ -498,22 +498,28 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 (sections/0_abstract) (sections/1_introduction
 File: figures/hero.pdf Graphic file (type pdf)
 <use figures/hero.pdf>
+ [1
+
+]
 LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 1
 9.
  (ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
-) [1
+))
+(sections/2_related_work
+Underfull \vbox (badness 2486) has occurred while \output is active []
 
-])
-(sections/2_related_work [2]) (sections/3_protocol
-File: figures/detail.png Graphic file (type bmp)
-<figures/detail.png>
-LaTeX Font Info:    Trying to load font information for T1+pcr on input line 17
-.
+ [2])
+(sections/3_protocol
+LaTeX Font Info:    Trying to load font information for T1+pcr on input line 8.
+
  (t1pcr.fd
 File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
-) [3])
-(sections/4_optimizer [4]) (sections/5_agents [5]
+) [3]
+File: figures/detail.png Graphic file (type bmp)
+<figures/detail.png>
+) (sections/4_optimizer [4])
+(sections/5_agents [5]
 Underfull \hbox (badness 10000) in paragraph at lines 6--7
  []\T1/ptm/b/n/10 Models and runs.[] \T1/ptm/m/n/10 Claude Opus 5.5 (\T1/pcr/m/
 n/10 claude-opus-5-5\T1/ptm/m/n/10 ) and Son-net 5.5
@@ -530,26 +536,29 @@ File: figures/closed.pdf Graphic file (type pdf)
 [6]) (sections/6_tools
 File: figures/tools_v3.pdf Graphic file (type pdf)
 <use figures/tools_v3.pdf>
- [7]) (sections/7_discussion) [8]
+ [7]) (sections/7_discussion [8])
 (sections/8_reproducibility)
 Underfull \hbox (badness 1189) in paragraph at lines 2--44
 \T1/ptm/m/n/10 Result val-ues in the ta-bles and text are macros gen-er-ated fr
 om com-mit-ted re-sult files by
  []
 
-(main.bbl
-Underfull \hbox (badness 3838) in paragraph at lines 82--87
+(main.bbl [9]
+Underfull \hbox (badness 3838) in paragraph at lines 100--105
 []\T1/ptm/m/n/10 Dimitrios Mallis, Ah-met Ser-dar Ka-rad-eniz, Se-bas-tian Cava
 da, Danila Rukhovich, Niki
  []
 
-[9]) (sections/A_appendix
+[10]) (sections/A_appendix
 Underfull \hbox (badness 10000) in paragraph at lines 3--4
 \T1/ptm/m/n/10 All co-horts are seeded draws from the CAD-Bench in-dex (hard ti
 er) by
  []
 
-[10]
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
 Underfull \hbox (badness 10000) in paragraph at lines 55--58
 \T1/ptm/m/n/10 Events not vis-i-ble in the re-sult files are recorded in the ex
 -e-cu-tion
@@ -562,26 +571,15 @@ _PROTOCOL.md\T1/ptm/m/n/10 ,
  []
 
 [11]
-Underfull \hbox (badness 3108) in paragraph at lines 69--70
-\T1/ptm/m/n/10 All arms run \T1/pcr/m/n/10 run_pipeline.py \T1/ptm/m/n/10 from 
-frozen source trees with these flags. Com-
+Underfull \hbox (badness 2368) in paragraph at lines 69--70
+\T1/ptm/m/n/10 a time per job. Com-mon to all: \T1/pcr/m/n/10 --persistent-cq -
+-exact-union --cut-phase
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 69--70
-\T1/ptm/m/n/10 mon to all: \T1/pcr/m/n/10 --persistent-cq --exact-union --cut-p
-hase --event-slices
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 69--70
-\T1/pcr/m/n/10 --detect-directions --translation-max-points 400 --beam 4
- []
-
-
-Underfull \hbox (badness 1810) in paragraph at lines 69--70
-\T1/pcr/m/n/10 --section-extrude\T1/ptm/m/n/10 . d0 runs them from the pre-repa
-ir snap-shot (com-mit \T1/pcr/m/n/10 e260397\T1/ptm/m/n/10 )
+\T1/pcr/m/n/10 --event-slices --detect-directions --translation-max-points 400 
+--beam
  []
 
 [12])
@@ -592,6 +590,6 @@ Underfull \hbox (badness 2088) in paragraph at lines 102--50
 
 [13] (main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: A77C65DFB7FACD6A68074E7FAEFA5864;2807.
+(rerunfilecheck)             Checksum: CBD673625D4A5B56C9E4717AA84A4C90;2871.
  )
-Output written on main.xdv (13 pages, 98528 bytes).
+Output written on main.xdv (13 pages, 102852 bytes).

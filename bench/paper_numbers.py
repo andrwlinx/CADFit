@@ -222,6 +222,17 @@ def tools():
         if 'holm_p' in c:
             put(f't{w}Holm', f"{c['holm_p']:.3f}")
     put('tCostTotal', f(sum(d['cost_total'] for d in t['detail'].values()), 2))
+    ia = load('tools_v3', 'tools_v3_interaction.json')  # additional analysis, not preregistered
+    for m, mw in (('opus55', 'Opus'), ('sonnet55', 'Sonnet')):
+        if not ia:
+            pending(f't{mw}Interaction', 'package x toolset interaction')
+            continue
+        c = ia['interaction'][m]
+        put(f't{mw}Interaction', f(c['mean'], 4, True))
+        put(f't{mw}InteractionCI', ci(*c['ci95'], 4))
+        put(f't{mw}InteractionWL', f"{c['wins']}/{c['losses']}")
+        put(f't{mw}InteractionP', f"{c['sign_p']:.3f}")
+        put(f't{mw}SkillsVsCodeOrig', f(c['skills_minus_code_v2'], 4, True))
 
 
 def classify(r):

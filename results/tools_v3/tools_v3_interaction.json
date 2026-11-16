@@ -1,0 +1,29 @@
+{
+ "note": "additional analysis, not preregistered; no multiplicity correction",
+ "interaction": {
+  "opus55": {
+   "mean": 0.025925288056986427,
+   "ci95": [
+    -0.001068415791936772,
+    0.06834600656961112
+   ],
+   "sign_p": 0.8714146793645341,
+   "wins": 20,
+   "losses": 18,
+   "skills_minus_code_v2": -0.022734795074242094,
+   "skills_minus_code_v3": 0.003190492982744331
+  },
+  "sonnet55": {
+   "mean": 0.03524159130299305,
+   "ci95": [
+    0.0015670740043374266,
+    0.0880359680148306
+   ],
+   "sign_p": 1.0,
+   "wins": 20,
+   "losses": 19,
+   "skills_minus_code_v2": -0.011065418689000822,
+   "skills_minus_code_v3": 0.024176172613992224
+  }
+ }
+}

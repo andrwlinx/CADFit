@@ -46,10 +46,12 @@ def closed():
                    for f in glob.glob(os.path.join(bundle, tag, m, t, '*', 'result.json'))]
             model_min = sum(e['seconds_split']['model'] for e in eps) / len(eps) / 60  # recorded model seconds
             mins = d['mean_s'] / 60
-            axs[1].bar(x, mins, w, color=col, edgecolor=INK if t == 'skills' else col, lw=0.6)
+            axs[1].bar(x, mins, w, color=col, edgecolor=INK if t == 'skills' else col, lw=0.6,
+                       hatch='..' if t == 'skills' else None)  # grayscale-distinct
             axs[1].bar(x, model_min, w, fill=False, hatch='////', edgecolor='white', lw=0)
             axs[1].text(x, mins + 0.15, f'{mins:.1f}', ha='center', fontsize=7)
-            axs[2].bar(x, d['cost_per_episode'], w, color=col, edgecolor=INK if t == 'skills' else col, lw=0.6)
+            axs[2].bar(x, d['cost_per_episode'], w, color=col, edgecolor=INK if t == 'skills' else col, lw=0.6,
+                       hatch='..' if t == 'skills' else None)  # grayscale-distinct
             axs[2].text(x, d['cost_per_episode'] + 0.005, f'{d["cost_per_episode"]:.2f}', ha='center', fontsize=7)
     v3 = c['arms']['pipe/v3x3']['all']
     axs[0].axhline(v3, color=MUTED, ls='--', lw=0.8)

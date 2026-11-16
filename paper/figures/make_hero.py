@@ -81,10 +81,10 @@ def panel_b(ax):
         ax.text(a['ci95'][1] + 0.004, i, f"{a['all']:.3f}", va='center', fontsize=8)
     ax.set_yticks(range(len(rows)), [r[1] for r in rows], fontsize=7.5)
     ax.set_ylim(-0.5, len(rows) - 0.5)
-    ax.set_xlim(0.70, 1.02)
     ax.set_xlabel('gated IoU of delivered program')
     ax.set_title('(b) Agents vs optimizer, 40 parts', fontsize=9)
-    ax.set_xlim(0.70, 1.04)
+    lo = min(c['arms'][k]['ci95'][0] for k, *_ in rows)
+    ax.set_xlim(min(0.70, lo - 0.02), 1.04)  # never clip an interval
 
 
 def main():
