@@ -1,0 +1,42 @@
+{
+ "note": "sensitivity analysis, not preregistered: fresh3 without the two parts sharing a document hash with fresh2",
+ "excluded": [
+  "00078986_03913f7badd80f7271fa1b43_step_002",
+  "00894209_97ce786d74cef7ae0c33088e_step_011"
+ ],
+ "comparisons": {
+  "opus55/skills/v3 - opus55/skills/v2": {
+   "mean": 0.03858841656726826,
+   "ci95": [
+    0.0018579043281685313,
+    0.10099377261750529
+   ],
+   "sign_p": 0.16275565745308995,
+   "wins": 21,
+   "losses": 12,
+   "holm_p": 0.3255113149061799
+  },
+  "opus55/skills/v3 - opus55/code/v3": {
+   "mean": 0.0036323556768780795,
+   "ci95": [
+    0.0008590111684495936,
+    0.006916071756357635
+   ],
+   "sign_p": 0.007632078602910042,
+   "wins": 27,
+   "losses": 10,
+   "holm_p": 0.022896235808730125
+  },
+  "opus55/code/v3 - opus55/code/v2": {
+   "mean": 0.011293425928494165,
+   "ci95": [
+    0.000624244659422425,
+    0.030057645830358602
+   ],
+   "sign_p": 0.7428293587290682,
+   "wins": 20,
+   "losses": 17,
+   "holm_p": 0.7428293587290682
+  }
+ }
+}

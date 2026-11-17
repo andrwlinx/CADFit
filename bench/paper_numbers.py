@@ -233,6 +233,28 @@ def tools():
         put(f't{mw}InteractionWL', f"{c['wins']}/{c['losses']}")
         put(f't{mw}InteractionP', f"{c['sign_p']:.3f}")
         put(f't{mw}SkillsVsCodeOrig', f(c['skills_minus_code_v2'], 4, True))
+    js = load('tools_v3', 'tools_v3_judge_sensitivity.json')  # sensitivity analysis, not preregistered
+    if js:
+        u = js['judge_usage']
+        put('tMCOpusSkills', str(u['opus55/skills/v3'].get('gwn-mc', 0)))
+        put('tMCOpusCode', str(u['opus55/code/v3'].get('gwn-mc', 0)))
+        for k, w in (('exact_only_parts', 'Exact'), ('threshold_0005_all_parts', 'Coarse')):
+            c = js[k]
+            put(f'tSens{w}N', str(c['n_parts']))
+            put(f'tSens{w}', f(c['mean'], 4, True))
+            put(f'tSens{w}CI', ci(*c['ci95'], 4))
+            put(f'tSens{w}WL', f"{c['wins']}/{c['losses']}")
+            put(f'tSens{w}P', f"{c['sign_p']:.3f}")
+    else:
+        pending('tSensExact', 'judge sensitivity')
+    nh = load('tools_v3', 'tools_v3_no_shared_hash.json')  # sensitivity analysis, not preregistered
+    if nh:
+        for k, w in (('opus55/skills/v3 - opus55/skills/v2', 'Version'), ('opus55/skills/v3 - opus55/code/v3', 'VsCode')):
+            c = nh['comparisons'][k]
+            put(f'tNoHash{w}', f(c['mean'], 4, True))
+            put(f'tNoHash{w}Holm', f"{c['holm_p']:.3f}")
+    else:
+        pending('tNoHashVsCode', 'shared-hash sensitivity')
 
 
 def classify(r):

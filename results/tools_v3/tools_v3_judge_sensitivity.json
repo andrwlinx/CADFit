@@ -1,0 +1,78 @@
+{
+ "note": "sensitivity analysis, not preregistered; the primary analysis is tools_v3.json",
+ "judge_usage": {
+  "opus55/code/v2": {
+   "exact": 107,
+   "failed": 1,
+   "gwn-mc": 12
+  },
+  "opus55/skills/v2": {
+   "exact": 100,
+   "failed": 4,
+   "gwn-mc": 16
+  },
+  "sonnet55/code/v2": {
+   "exact": 105,
+   "failed": 1,
+   "gwn-mc": 14
+  },
+  "sonnet55/skills/v2": {
+   "exact": 102,
+   "failed": 4,
+   "gwn-mc": 14
+  },
+  "opus55/code/v3": {
+   "exact": 107,
+   "gwn-mc": 13
+  },
+  "opus55/skills/v3": {
+   "exact": 108,
+   "gwn-mc": 12
+  },
+  "sonnet55/code/v3": {
+   "exact": 107,
+   "failed": 1,
+   "gwn-mc": 12
+  },
+  "sonnet55/skills/v3": {
+   "exact": 106,
+   "gwn-mc": 14
+  }
+ },
+ "primary_threshold_all_parts": {
+  "n_parts": 40,
+  "mean": 0.003190492982744331,
+  "ci95": [
+   0.0003810724428353673,
+   0.006367584036956258
+  ],
+  "wins": 28,
+  "losses": 11,
+  "sign_p": 0.009475304279476404,
+  "threshold": 1e-09
+ },
+ "exact_only_parts": {
+  "n_parts": 35,
+  "mean": 0.0029538625852746293,
+  "ci95": [
+   -4.322174835828133e-05,
+   0.006529756618825016
+  ],
+  "wins": 25,
+  "losses": 9,
+  "sign_p": 0.00904118549078703,
+  "threshold": 1e-09
+ },
+ "threshold_0005_all_parts": {
+  "n_parts": 40,
+  "mean": 0.003190492982744331,
+  "ci95": [
+   0.0003810724428353673,
+   0.006367584036956258
+  ],
+  "wins": 9,
+  "losses": 6,
+  "sign_p": 0.60723876953125,
+  "threshold": 0.005
+ }
+}

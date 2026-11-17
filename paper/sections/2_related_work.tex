@@ -10,7 +10,7 @@ Tool-using language models \citep{yao2023react,schick2023toolformer} and agent--
 \begin{table}[t]
 \centering
 \small
-\caption{Positioning by evaluation design. \emph{Search signal}: what the system optimizes or selects on. \emph{Final replay}: the reported score is computed on the solid built by a separate re-execution of the final delivered program (candidate execution during search does not count). \emph{Zero-inclusive}: failed deliveries enter the reported fidelity statistic as zero (here a mean, so each failure lowers it by its full loss; a median moves only when failures reach the middle of the distribution). \emph{Prospective}: arms and analysis fixed before a cohort drawn for the study. n.r.: not reported in that work.}
+\caption{Positioning by evaluation design. \emph{Search signal}: what the system optimizes or selects on. \emph{Final replay}: the reported score is computed on the solid built by a separate re-execution of the final delivered program (candidate execution during search does not count). \emph{Zero-inclusive}: failed deliveries enter the reported fidelity statistic as zero; this work reports the mean, which includes every failed delivery, while a median summarizes a different aspect of the distribution. \emph{Prospective}: arms and analysis fixed before a cohort drawn for the study. n.r.: not reported in that work.}
 \label{tab:related}
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\linewidth}{!}{%
