@@ -185,3 +185,12 @@ not as preregistered.
   amendment's primary contrast) and **rel − d0** (descriptive: released vs our configuration). Validity
   classes (valid / built-invalid / build error / missing / resource / setup) reported for rel and relx.
   No other comparison is added; no Holm family is extended (the amendment is reported separately).
+- **2026-11-17.** Released arms submitted from commit 4ad6ba1 (frozen trees h2s0_rel_code = fb31f63 +
+  rel_infra.patch + d0_seed.patch, runner h2rel_src): job 29477528 (12 chunks). A first submission attempt
+  stopped before submitting because git apply rejected d0_infra.patch on the released tree (153-line
+  offset, one context line different); the unpatched frozen tree was deleted and the hunks were committed
+  rebased as bench/rel_infra.patch (identical changes). Surface: job 29360556 (8 h) and 29397382 stalled on
+  h2s1_v3/00420124 — its fused boundary timed out (1800 s, recorded) and the winding-number fallback
+  ran >8 h single-threaded with JOBS=1, blocking every later part (2,265 of 3,300 cached). 29397382 was
+  cancelled and the step resubmitted with JOBS=4 (job 29477571; parallelism only, per-part values and seeds
+  unchanged), so the slow part no longer blocks the rest.
