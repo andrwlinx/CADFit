@@ -162,8 +162,9 @@ the released method or to our modified configuration. No fresh2 outcome of these
 committed; the outcomes of every other arm on fresh2 are known, so these arms are labelled as an amendment,
 not as preregistered.
 - **rel**: released CADFit, upstream `origin/main` at fb31f63 (2026-06-17), full tree, with exactly the two
-  infrastructure patches d0 carries (bench/d0_infra.patch: decimation memory bound, its run_pipeline.py hunk
-  only, because the released tree has no cq_worker.py; bench/d0_seed.patch: revolve-axis surface sampling
+  infrastructure patches d0 carries (bench/rel_infra.patch: d0_infra.patch's run_pipeline.py hunks — decimation
+  memory bound — rebased onto fb31f63, identical changes at a 153-line offset; the cq_worker.py part does
+  not apply because the released tree has no cq_worker.py; bench/d0_seed.patch: revolve-axis surface sampling
   seeded by CADFIT_SEED). Flags: `--max-iterations 1 --keep-history` (released defaults otherwise; the
   released CLI has no --seed, so CADFIT_SEED=0 is set in the environment). --keep-history only disables the
   final cleanup, so the intermediate programs survive for relx; the search is unchanged.

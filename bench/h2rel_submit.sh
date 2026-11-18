@@ -3,8 +3,8 @@
 #
 #   ssh orcd 'cd /orcd/pool/007/a_lin/cadfit && COMMIT=<sha> bash bench/h2rel_submit.sh'
 #
-# Freezes rel from upstream fb31f63 + d0's two infrastructure patches (run_pipeline.py hunk of
-# d0_infra.patch only: the released tree has no cq_worker.py), freezes the runner tree h2rel_src from
+# Freezes rel from upstream fb31f63 + d0's two infrastructure patches (bench/rel_infra.patch = the
+# run_pipeline.py hunks of d0_infra.patch rebased onto fb31f63, whose tree has no cq_worker.py), freezes the runner tree h2rel_src from
 # COMMIT (it holds bench/released_deliver.py and the rel arm of run_parallel_arms.sh), and submits
 # 12 chunks x 25 parts, JOBS=3, SEED 0. Each part's relx delivery runs right after its rel search,
 # importing exec_verify from arm dx's frozen tree (bench/runs/h2s0_dx_code, which must exist).
@@ -31,9 +31,9 @@ freeze() {  # <commit> <dir>
 }
 freeze "$REL" bench/runs/h2s0_rel_code
 grep -q patches bench/runs/h2s0_rel_code/SOURCE.txt || {
-  git apply --directory=bench/runs/h2s0_rel_code --exclude=cq_worker.py bench/d0_infra.patch
+  git apply --directory=bench/runs/h2s0_rel_code bench/rel_infra.patch
   git apply --directory=bench/runs/h2s0_rel_code bench/d0_seed.patch
-  echo "+ patches: bench/d0_infra.patch (run_pipeline.py hunk; cq_worker.py absent) bench/d0_seed.patch" >> bench/runs/h2s0_rel_code/SOURCE.txt
+  echo "+ patches: bench/rel_infra.patch (= d0_infra.patch run_pipeline.py hunks, rebased onto fb31f63) bench/d0_seed.patch" >> bench/runs/h2s0_rel_code/SOURCE.txt
 }
 freeze "$COMMIT" bench/runs/h2rel_src
 echo "cohort $STLS: $(ls $STLS/*.stl | wc -l) parts"
