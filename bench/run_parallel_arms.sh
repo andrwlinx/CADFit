@@ -43,6 +43,9 @@ flags_for() {
     v3)      echo "--persistent-cq --exact-union --cut-phase --event-slices --detect-directions --translation-max-points 400 --beam 4 --section-extrude --exec-verify --section-original --score-original --shared-fixes --precise-extents" ;;
     # v4 = v3 + silhouette trim of the delivered program (2026-10-26).
     v4)      echo "--persistent-cq --exact-union --cut-phase --event-slices --detect-directions --translation-max-points 400 --beam 4 --section-extrude --exec-verify --section-original --score-original --shared-fixes --precise-extents --silhouette-trim" ;;
+    # Released CADFit (upstream fb31f63, amendment 2026-11-17): no method flags; --keep-history only
+    # keeps the intermediate programs for the post-hoc delivery arm relx (bench/released_deliver.py).
+    rel)     echo "--keep-history" ;;
     basegwn) echo "--gwn-repair" ;;
     beamgwn) echo "--persistent-cq --exact-union --cut-phase --event-slices --detect-directions --translation-max-points 400 --beam 4 --gwn-repair" ;;
     *) return 1 ;;
@@ -62,17 +65,32 @@ disk_ok() {
 
 run_part() {  # <arm> <part>
   local arm=$1 part=$2 OUT=bench/runs/${TAG}_$1
-  [ -f "$OUT/$part/final_iou.json" ] && return 0
+  if [ -f "$OUT/$part/final_iou.json" ]; then
+    # rel finished but its delivery did not (job stopped in between): run only the delivery.
+    if [ "$arm" = rel ] && [ ! -f "bench/runs/${TAG}_relx/$part/final_iou.json" ]; then
+      $PY "${RUNNER_SRC:-.}/bench/released_deliver.py" "$OUT" "bench/runs/${TAG}_relx" "bench/runs/${TAG}_rel_in" "$part" \
+        --prune --ev-root "bench/runs/${TAG}_dx_code" >> "$OUT/logs/$part.txt" 2>&1
+    fi
+    return 0
+  fi
   disk_ok "$arm/$part" || return 1
   echo "[$(date +%T)] start $arm/$part"
   # dx isolates execution-verified delivery: stock revolve axes (no origin fix).
   if [ "$arm" = dx ]; then export CADFIT_FIX_REVOLVE_ORIGIN=0; else unset CADFIT_FIX_REVOLVE_ORIGIN; fi
   # Per-part log: concurrent parts would interleave in one file.
   mkdir -p "$OUT/logs"
+  # The released code has no --seed: its seeding patch (bench/d0_seed.patch) reads CADFIT_SEED.
+  local common="$COMMON"
+  if [ "$arm" = rel ]; then common="--max-iterations 1"; export CADFIT_SEED=${SEED:-0}; else unset CADFIT_SEED; fi
   CADFIT_PROFILE="$OUT/profile.jsonl" $PY "bench/runs/${TAG}_${arm}_code/run_pipeline.py" \
     "bench/runs/${TAG}_${arm}_in" --output-folder "$OUT" --start-from "$part.stl" --limit 1 \
-    $COMMON $(flags_for "$arm") > "$OUT/logs/$part.txt" 2>&1
+    $common $(flags_for "$arm") > "$OUT/logs/$part.txt" 2>&1
   local rc=$?
+  # relx: dx's execution-verified delivery applied to the released output, then prune rel's history.
+  if [ "$arm" = rel ] && [ -d "$OUT/$part" ]; then
+    $PY "${RUNNER_SRC:-.}/bench/released_deliver.py" "$OUT" "bench/runs/${TAG}_relx" "bench/runs/${TAG}_rel_in" "$part" \
+      --prune --ev-root "bench/runs/${TAG}_dx_code" >> "$OUT/logs/$part.txt" 2>&1
+  fi
   # --keep-history arms: keep only what the agent's workspace reads (candidate
   # STL/scripts, their metadata, the final model); history is ~1 GB a part.
   if [ "$arm" = beamkh ] && [ -d "$OUT/$part" ]; then
@@ -84,7 +102,7 @@ run_part() {  # <arm> <part>
   echo "[$(date +%T)] done  $arm/$part exit $rc"
 }
 export -f run_part disk_ok flags_for
-export TAG PY COMMON MIN_FREE_GB MAX_RUNS_GB
+export TAG PY COMMON MIN_FREE_GB MAX_RUNS_GB SEED RUNNER_SRC
 
 for arm in $ARMS; do
   flags_for "$arm" > /dev/null || { echo "unknown arm $arm"; exit 1; }

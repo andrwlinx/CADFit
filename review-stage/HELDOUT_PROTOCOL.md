@@ -155,3 +155,32 @@ validity rates and "valid in every repeat" are reported.
   h2s1_v2, part of h2s1_v3; detail_scores.py caches each part). Resubmitted unchanged as 29360556 with
   the time limit cut to 8 h to fit before the 2026-11-17 monthly maintenance; a further 2-day run
   follows after maintenance.
+
+## Amendment 2026-11-17: released-CADFit arms (added after outcomes of the other arms existed; frozen before any released-arm outcome)
+Motivation: two independent reviews (rounds 3 and 4) asked whether the delivery failures of d0 belong to
+the released method or to our modified configuration. No fresh2 outcome of these arms exists when this is
+committed; the outcomes of every other arm on fresh2 are known, so these arms are labelled as an amendment,
+not as preregistered.
+- **rel**: released CADFit, upstream `origin/main` at fb31f63 (2026-06-17), full tree, with exactly the two
+  infrastructure patches d0 carries (bench/d0_infra.patch: decimation memory bound, its run_pipeline.py hunk
+  only, because the released tree has no cq_worker.py; bench/d0_seed.patch: revolve-axis surface sampling
+  seeded by CADFIT_SEED). Flags: `--max-iterations 1 --keep-history` (released defaults otherwise; the
+  released CLI has no --seed, so CADFIT_SEED=0 is set in the environment). --keep-history only disables the
+  final cleanup, so the intermediate programs survive for relx; the search is unchanged.
+- **relx**: arm dx's execution-verified delivery applied post hoc to each rel part (bench/released_deliver.py,
+  mirroring run_pipeline.py's --exec-verify block): the final program, its fused rewrite, the search program
+  and the three best single non-cut candidates are executed in fresh processes and judged against the input
+  STL; the best OCC-valid one is delivered, invalid solids repaired when none is valid. exec_verify is
+  imported from arm dx's frozen tree (bench/runs/h2s0_dx_code), so the delivery code is dx's. After relx,
+  rel's history is pruned to the final model, candidate scripts and evaluated_operations.json.
+- Seed 0 only (as d0 and dx). Same cohort (300 fresh2 parts), resources, chunking, node constraints,
+  requeue and OOM rule as every other arm; JOBS=3.
+- Scoring: bench/score.py --cad (900 s replay, per-solid validity, robust judge as of f708bb2) on h2s0_rel
+  and h2s0_relx, from a new frozen tree bench/runs/h2rel_src (git archive of the commit adding this
+  amendment). The 2026-11-05 replay-failure recovery rule applies unchanged (one terminal recovery pass for
+  setup and resource failures, same classes, same judge).
+- Contrasts (paired over parts, bootstrap within split 10,000 resamples seed 0, exact two-sided sign test
+  at +-0.005): **relx − rel** (does execution-verified delivery fix the released method's deliveries; the
+  amendment's primary contrast) and **rel − d0** (descriptive: released vs our configuration). Validity
+  classes (valid / built-invalid / build error / missing / resource / setup) reported for rel and relx.
+  No other comparison is added; no Holm family is extended (the amendment is reported separately).
