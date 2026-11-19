@@ -1,0 +1,184 @@
+<title>Held-out Parts Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+/* Layout: an inspection sheet. Findings strip, then a grid of part cards; each card is a
+   two-up viewport (input mesh | delivered CAD) over a stage-time bar and a spec table. */
+:root {
+  --bg: #f3f4f6; --panel: #ffffff; --ink: #1b2230; --muted: #5d6676; --line: #d9dde4;
+  --viewport: #ffffff; --accent: #1f4e79; --warn: #c2541b; --warn-soft: #fbe9df;
+  --s1: #9ecae1; --s2: #4292c6; --s3: #fdae6b; --s4: #e6550d; --s5: #c9ccd2;
+  --good: #2e7d4f; --bad: #b3261e;
+  --f-display: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --f-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161d; --panel: #1a2029; --ink: #e5e8ee; --muted: #9aa3b2; --line: #2c3440;
+  --viewport: #f4f5f7; --accent: #7fb2e5; --warn: #f0915a; --warn-soft: #3a2519;
+  --s5: #59606c; --good: #6cc597; --bad: #f08a80; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161d; --panel: #1a2029; --ink: #e5e8ee; --muted: #9aa3b2; --line: #2c3440;
+  --viewport: #f4f5f7; --accent: #7fb2e5; --warn: #f0915a; --warn-soft: #3a2519;
+  --s5: #59606c; --good: #6cc597; --bad: #f08a80; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px }
+.wrap { max-width: 1280px; margin: 0 auto; display: grid; gap: 28px }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 30px; margin: 0; letter-spacing: 0.01em; text-wrap: balance }
+.sub { color: var(--muted); max-width: 72ch; margin: 6px 0 0 }
+.eyebrow { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted) }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px }
+.finding { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; min-width: 0 }
+.finding b { font-family: var(--f-display); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums }
+.finding span { color: var(--muted); font-size: 13px }
+.chart { background: var(--viewport); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow-x: auto }
+.chart img { display: block; width: 100%; min-width: 760px; height: auto }
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 10px;
+  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; border-bottom: 1px solid var(--line) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
+.ctl { display: grid; gap: 3px }
+.ctl label { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted) }
+select, input[type=search] { font: inherit; font-size: 13px; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 4px; padding: 6px 8px; min-width: 0 }
+input[type=search] { width: 150px }
+select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.count { margin-left: auto; font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted) }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: grid; min-width: 0 }
+.card.flag { border-color: var(--warn) }
+.views { display: grid; grid-template-columns: 1fr 1fr; background: var(--viewport); border-bottom: 1px solid var(--line) }
+.views figure { margin: 0; position: relative }
+.views img { display: block; width: 100%; aspect-ratio: 1; max-width: 100% }
+.views figcaption { position: absolute; left: 6px; top: 5px; font-family: var(--f-mono); font-size: 10px; color: #5d6676; letter-spacing: 0.04em }
+.views figure + figure { border-left: 1px solid #e3e6eb }
+.body { padding: 10px 12px 12px; display: grid; gap: 8px }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+.pid { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500 }
+.chip { font-family: var(--f-mono); font-size: 10.5px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap }
+.chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent }
+.mins { display: flex; align-items: baseline; gap: 8px }
+.mins b { font-family: var(--f-display); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums }
+.mins span { color: var(--muted); font-size: 12px }
+.bar { display: flex; height: 8px; border-radius: 2px; overflow: hidden; background: var(--line) }
+.bar i { display: block; height: 100% }
+dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px 10px; margin: 0; font-size: 12.5px }
+dt { color: var(--muted) }
+dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right }
+.score-good { color: var(--good) } .score-bad { color: var(--bad) }
+.note { font-size: 12px; color: var(--muted) }
+.empty { color: var(--muted); padding: 40px 0; text-align: center }
+footer { color: var(--muted); font-size: 12px; max-width: 90ch }
+@media (max-width: 520px) { h1 { font-size: 24px } .count { margin-left: 0; width: 100% } input[type=search] { width: 120px } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">CADFit optimizer v3 · 300 held-out CADBench parts · seed 0</div>
+    <h1>Held-out Parts Atlas</h1>
+    <p class="sub">Every part the optimizer was tested on: the input mesh it received, the CAD program it delivered,
+    how long it took and where that time went. Sort by minutes to see the slow parts first.</p>
+  </header>
+
+  <section class="findings" aria-label="Findings">
+    <div class="finding"><b>{{hours}} h</b><span>for all {{n}} parts; the median part takes {{median}} min</span></div>
+    <div class="finding"><b>{{slowshare}}%</b><span>of all time goes to the slowest 10% of parts</span></div>
+    <div class="finding"><b>≈ 0</b><span>correlation between time and the input's face count: complex parts are not the slow ones</span></div>
+    <div class="finding"><b>{{sampled_med}} vs {{exact_med}} min</b><span>median time when a candidate needed sampled scoring ({{sampled_n}} parts, {{sampled_share}}% of all time) vs scored exactly</span></div>
+  </section>
+
+  <figure class="chart" style="margin:0">
+    <img src="__CHART__" alt="Three panels: minutes per part against input face count shows no relation; stage shares for all parts and the slowest 10 percent; minutes for parts scored exactly versus parts that needed sampled scoring.">
+  </figure>
+
+  <div class="controls">
+    <div class="ctl"><label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="min-desc">Minutes, slowest first</option>
+        <option value="min-asc">Minutes, fastest first</option>
+        <option value="score-asc">Score, lowest first</option>
+        <option value="faces-desc">Input faces, most first</option>
+        <option value="ops-desc">Program operations, most first</option>
+        <option value="check-desc">Final-check minutes, most first</option>
+        <option value="refine-desc">Refine minutes, most first</option>
+      </select></div>
+    <div class="ctl"><label for="split">Split</label>
+      <select id="split"><option value="">Both</option><option value="benchA">benchA</option><option value="benchE">benchE</option></select></div>
+    <div class="ctl"><label for="flt">Show</label>
+      <select id="flt">
+        <option value="">All parts</option>
+        <option value="sampled">Needed sampled scoring</option>
+        <option value="exact">Scored exactly</option>
+        <option value="low">Score below 0.90</option>
+        <option value="slow">Slower than 30 min</option>
+        <option value="grew">Refinement grew the program</option>
+      </select></div>
+    <div class="ctl"><label for="q">Part id</label><input id="q" type="search" placeholder="e.g. 00509562" autocomplete="off"></div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+
+  <div class="legend" aria-label="Stage colors">
+    <span><i style="background:var(--s1)"></i>find sketches</span><span><i style="background:var(--s2)"></i>search</span>
+    <span><i style="background:var(--s3)"></i>refine</span><span><i style="background:var(--s4)"></i>final check (build, validate, score every candidate)</span>
+    <span><i style="background:var(--s5)"></i>other / not broken down</span>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>Input = the CADBench mesh the optimizer receives (grey). Delivered = the program the execution check delivered, executed (blue).
+  Score = validity-gated IoU of that program against the input (0 if invalid). Faces = faces of the original CAD model, the benchmark's
+  complexity measure; curved = share of non-planar faces. Ops = extrude, revolve, cut and boolean calls in the delivered program;
+  solids = solids it builds. "Refined" = the refinement stage's program before the check; when it is much larger than the delivery, refinement grew it
+  and the check rejected or fused it. Sampled scoring = a candidate's surface was not cleanly closed, so its overlap was estimated by sampling.
+  Stage times come from the run's profile log; 9 parts that delivered early (a section extrusion) or whose log lines interleaved show only their total.</footer>
+</div>
+
+<script>
+const ROWS = /*DATA*/null, IMGS = /*IMGS*/null;
+const $ = id => document.getElementById(id);
+const STAGE = ['sketches', 'search', 'refine', 'final check', 'other'];
+const fmt = (v, d = 0) => v == null ? '–' : Number(v).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d });
+function card(r) {
+  const [a, b] = IMGS[r.id] || ['', ''];
+  const tot = r.st ? r.st.reduce((x, y) => x + y, 0) || 1 : 1;
+  const bar = r.st ? r.st.map((v, i) => `<i style="width:${(100 * v / tot).toFixed(1)}%;background:var(--s${i + 1})" title="${STAGE[i]}: ${fmt(v, 1)} min"></i>`).join('') : '';
+  const top = r.st && r.known ? STAGE[r.st.slice(0, 4).indexOf(Math.max(...r.st.slice(0, 4)))] : null;
+  const grew = r.rsolids && r.solids && r.rsolids > 2 * r.solids;
+  const sc = r.score >= 0.95 ? 'score-good' : r.score < 0.8 ? 'score-bad' : '';
+  return `<article class="card${r.min > 30 ? ' flag' : ''}">
+    <div class="views"><figure><img src="${a}" alt="Input mesh of ${r.short}" loading="lazy"><figcaption>INPUT</figcaption></figure>
+    <figure><img src="${b}" alt="Delivered CAD of ${r.short}" loading="lazy"><figcaption>DELIVERED</figcaption></figure></div>
+    <div class="body">
+      <div class="head"><span class="pid" title="${r.id}">${r.short}</span>
+        <span>${r.sampled ? '<span class="chip warn">sampled scoring</span> ' : ''}<span class="chip">${r.split || ''}</span></span></div>
+      <div class="mins"><b>${fmt(r.min, 1)}</b><span>min${top ? ` · mostly ${top}` : r.known ? '' : ' · total only'}</span></div>
+      <div class="bar" role="img" aria-label="time by stage">${bar}</div>
+      <dl>
+        <dt>score</dt><dd class="${sc}">${fmt(r.score, 3)}</dd><dt>faces</dt><dd>${fmt(r.faces)}</dd>
+        <dt>ops</dt><dd>${fmt(r.ops)}</dd><dt>curved</dt><dd>${fmt(100 * r.curved)}%</dd>
+        <dt>solids</dt><dd>${fmt(r.solids)}</dd><dt>triangles</dt><dd>${fmt(r.tri)}</dd>
+      </dl>
+      ${grew ? `<div class="note">Refinement grew it to ${fmt(r.rsolids)} solids${r.rvalid === false ? ' (invalid)' : ''}; the check delivered ${fmt(r.solids)}.</div>` : ''}
+    </div></article>`;
+}
+function view() {
+  const [key, dir] = $('sort').value.split('-'), sp = $('split').value, f = $('flt').value, q = $('q').value.trim();
+  const val = r => key === 'check' ? (r.st ? r.st[3] : -1) : key === 'refine' ? (r.st ? r.st[2] : -1) : (r[key] ?? -1);
+  let rs = ROWS.filter(r => (!sp || r.split === sp) && (!q || r.id.includes(q)) &&
+    (!f || (f === 'sampled' && r.sampled) || (f === 'exact' && !r.sampled) || (f === 'low' && r.score < 0.9) ||
+     (f === 'slow' && r.min > 30) || (f === 'grew' && r.rsolids && r.solids && r.rsolids > 2 * r.solids)));
+  rs.sort((x, y) => dir === 'asc' ? val(x) - val(y) : val(y) - val(x));
+  $('grid').innerHTML = rs.length ? rs.map(card).join('') : '<p class="empty">No part matches these filters. Clear the part id or choose "All parts".</p>';
+  $('count').textContent = `${rs.length} of ${ROWS.length} parts`;
+  try { localStorage.setItem('atlas', JSON.stringify({ s: $('sort').value, sp, f })); } catch (e) {}
+}
+try { const s = JSON.parse(localStorage.getItem('atlas') || 'null'); if (s) { $('sort').value = s.s; $('split').value = s.sp; $('flt').value = s.f; } } catch (e) {}
+['sort', 'split', 'flt'].forEach(id => $(id).addEventListener('change', view));
+$('q').addEventListener('input', view);
+view();
+</script>
