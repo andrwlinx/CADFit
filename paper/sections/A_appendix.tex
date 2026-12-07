@@ -122,13 +122,22 @@ Devstral 2 24B & \texttt{mistralai/Devstral-Small-2-24B-Instruct-2512} & $T=0.15
 \bottomrule
 \end{tabular}}
 \end{table}
-Episodes ended by infrastructure (server crash, node failure, preemption, job time limit) leave no episode record and were rerun by resubmitting the same job: 57 episodes of Gemma and Qwen~3.8 whose jobs hit the 6\,h limit. \textbf{Measurement amendment.} In the first scoring pass most replays of Devstral's episodes (and 16 of gpt-oss-120b's code episodes) failed while setting up the sandbox, on a node where another job's mounts had leaked into it, and 271 gpt-oss-20b CADFit-toolset replays hit the 900\,s limit. The held-out study's recovery rule was applied unchanged to every cell: replays that failed for setup or resource reasons were re-evaluated once with the same scorer, judge and limit, and the result is terminal; \oReplayFailed{} replay failure remains and scores zero. \textbf{Server errors.} The protocol reruns episodes ended by infrastructure. The gpt-oss-20b episodes that ended on an HTTP 500 were not rerun: the server was answering, and the error followed the model's own malformed output. Per-part renders of every input and delivered model, with each episode's score, time split and stop reason, are in the supplementary gallery.
+Episodes ended by infrastructure (server crash, node failure, preemption, job time limit) leave no episode record and were rerun by resubmitting the same job: 57 episodes of Gemma and Qwen~3.8 whose jobs hit the 6\,h limit. \textbf{Measurement amendment.} In the first scoring pass most replays of Devstral's episodes (and 16 of gpt-oss-120b's code episodes) failed while setting up the sandbox, on a node where another job's mounts had leaked into it, and 271 gpt-oss-20b CADFit-toolset replays hit the 900\,s limit. The held-out study's recovery rule was applied unchanged to every cell: replays that failed for setup or resource reasons were re-evaluated once with the same scorer, judge and limit, and the result is terminal; \oReplayFailed{} replay failure remains and scores zero. \textbf{Server errors.} The protocol reruns episodes ended by infrastructure. The gpt-oss-20b episodes that ended on an HTTP 500 were not rerun: the server was answering, and the error followed the model's own malformed output.
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{figures/opensource.pdf}
 \caption{Study 2, six open-weight models on the 300 held-out fresh2 parts, one episode per part and toolset. (a) Gated IoU of the delivered program (mean over parts); dashed: the optimizer's v3 on the same parts (three-seed mean). (b) Mean minutes per episode; hatched part waiting on the model; dotted line: the 30-minute limit. (c) Episodes that ended with nothing delivered. Means without intervals; the paired differences and their intervals are in \cref{tab:opensource}.}
 \label{fig:opensource}
+\end{figure}
+
+\textbf{Examples.} \Cref{fig:os300examples} shows what each model delivered on four parts drawn by a fixed seed (two per split), not chosen by outcome. A per-part gallery of all 300 parts, with every model's delivered shape for both toolsets, the episode's stop reason, minutes and the optimizer's v3 for reference, is in \texttt{bench/figures/os300\_2026-11-30/os300\_gallery.html}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/os300_examples.pdf}
+\caption{Study 2, delivered shapes on four held-out fresh2 parts drawn by seed 0 (two per split). Top: the input mesh. Each row is one model; for each part, left: code toolset, right: CADFit tools. The number is the episode's validity-gated IoU; ``nothing delivered'' episodes and programs that do not build score 0. Rendered from each episode's delivered mesh with the gallery's camera and normalization.}
+\label{fig:os300examples}
 \end{figure}
 
 \section{Rewrites intended to preserve outputs}

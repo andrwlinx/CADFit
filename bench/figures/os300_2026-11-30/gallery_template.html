@@ -1,0 +1,387 @@
+<title>Open-Weight Agents Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+/* Layout: the optimizer atlas's inspection sheet, one model at a time. Summary charts for all six
+   models, then a grid of part cards: input | code | skills over each episode's time and outcome. */
+:root {
+  --bg: #f3f4f6; --panel: #ffffff; --ink: #1b2230; --muted: #5d6676; --line: #d9dde4;
+  --viewport: #ffffff; --accent: #1f4e79; --warn: #b3541b; --warn-soft: #fbe9df;
+  --code: #eb6834; --skills: #2a78d6; --tool: #b9bec7; --grid: #e6e8ec;
+  --st-fin: #1baf7a; --st-bud: #6250d6; --st-time: #eda100; --st-ntc: #e87ba4; --st-err: #8a8984;
+  --good: #2e7d4f; --bad: #b3261e;
+  --f-display: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --f-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161d; --panel: #1a2029; --ink: #e5e8ee; --muted: #9aa3b2; --line: #2c3440;
+  --viewport: #f4f5f7; --accent: #7fb2e5; --warn: #f0915a; --warn-soft: #3a2519;
+  --code: #d95926; --skills: #3987e5; --tool: #59606c; --grid: #262d38;
+  --st-fin: #199e70; --st-bud: #9085e9; --st-time: #c98500; --st-ntc: #d55181; --st-err: #6f6e69;
+  --good: #6cc597; --bad: #f08a80; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161d; --panel: #1a2029; --ink: #e5e8ee; --muted: #9aa3b2; --line: #2c3440;
+  --viewport: #f4f5f7; --accent: #7fb2e5; --warn: #f0915a; --warn-soft: #3a2519;
+  --code: #d95926; --skills: #3987e5; --tool: #59606c; --grid: #262d38;
+  --st-fin: #199e70; --st-bud: #9085e9; --st-time: #c98500; --st-ntc: #d55181; --st-err: #6f6e69;
+  --good: #6cc597; --bad: #f08a80; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px }
+.wrap { max-width: 1280px; margin: 0 auto; display: grid; gap: 26px }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 30px; margin: 0; letter-spacing: 0.01em; text-wrap: balance }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 19px; margin: 0; text-wrap: balance }
+.sub { color: var(--muted); max-width: 74ch; margin: 6px 0 0 }
+.eyebrow { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted) }
+.banner { background: var(--warn-soft); color: var(--ink); border-radius: 6px; padding: 10px 14px; font-size: 13px }
+.banner b { color: var(--warn) }
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px }
+.finding { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0 }
+.finding b { font-family: var(--f-display); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums }
+.finding span { color: var(--muted); font-size: 13px }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 14px }
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0 }
+.chart p { margin: 0; color: var(--muted); font-size: 12.5px }
+.chart .svgbox { overflow-x: auto }
+.chart svg { display: block; width: 100%; min-width: 340px; height: auto; font-family: var(--f-body) }
+.chart svg text { fill: var(--muted); font-size: 11px }
+.chart svg text.lab { fill: var(--ink); font-size: 11.5px }
+.chart svg text.val { fill: var(--ink); font-family: var(--f-mono); font-size: 10.5px }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted) }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px }
+.tablebox { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums }
+th, td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line) }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left }
+th { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500 }
+tr:last-child td { border-bottom: 0 }
+td.m { font-weight: 500 }
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 10px;
+  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; border-bottom: 1px solid var(--line) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
+.ctl { display: grid; gap: 3px; min-width: 0 }
+.ctl label { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted) }
+select, input[type=search] { font: inherit; font-size: 13px; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 4px; padding: 6px 8px; min-width: 0; max-width: 100% }
+input[type=search] { width: 150px }
+select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.count { margin-left: auto; font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: grid; align-content: start; min-width: 0 }
+.views { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--viewport); border-bottom: 1px solid var(--line) }
+.views figure { margin: 0; position: relative; min-width: 0 }
+.views figure + figure { border-left: 1px solid #e3e6eb }
+.sp { width: 100%; aspect-ratio: 1; max-width: 100%; background-repeat: no-repeat }
+.views figcaption { position: absolute; left: 6px; top: 5px; font-family: var(--f-mono); font-size: 10px; color: #5d6676; letter-spacing: 0.04em }
+.views .none { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-mono); font-size: 11px; color: #8a909b; text-align: center; padding: 8px }
+.body { padding: 10px 12px 12px; display: grid; gap: 8px }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap }
+.pid { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500 }
+.meta { font-size: 12px; color: var(--muted) }
+.chip { font-family: var(--f-mono); font-size: 10.5px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap }
+.eps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.ep { display: grid; gap: 4px; min-width: 0 }
+.ep .t { display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted) }
+.ep .t i { width: 8px; height: 8px; border-radius: 2px; display: inline-block }
+.ep .sc { font-family: var(--f-display); font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1 }
+.ep .ln { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
+.bar { display: flex; height: 7px; border-radius: 2px; overflow: hidden; background: var(--grid); gap: 1px }
+.bar i { display: block; height: 100% }
+.stop { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ink) }
+.stop i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none }
+.score-good { color: var(--good) } .score-bad { color: var(--bad) }
+.empty { color: var(--muted); padding: 40px 0; text-align: center }
+footer { color: var(--muted); font-size: 12px; max-width: 92ch; display: grid; gap: 6px }
+@media (max-width: 520px) { h1 { font-size: 24px } .count { margin-left: 0; width: 100% } input[type=search] { width: 120px } .charts { grid-template-columns: 1fr } }
+/*SHEETS*/
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Open-weight agents · 300 held-out CADBench parts · 6 models × code / skills · 3,600 episodes</div>
+    <h1>Open-Weight Agents Atlas</h1>
+    <p class="sub">Every part, the input mesh each agent received, and what it built when writing CadQuery directly (code) and when
+    using the CADFit tools (skills): its score, how long it took, where that time went and how the episode ended.</p>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="findings" aria-label="Findings" id="findings"></section>
+
+  <section class="charts" aria-label="Summary charts">
+    <div class="chart">
+      <h2>Where each episode's time goes</h2>
+      <p>Mean minutes per episode, split into the model generating (thinking and writing) and tools running. Episodes stop at 30 minutes or 40 tool calls.</p>
+      <div class="legend"><span><i style="background:var(--code)"></i>model, code</span><span><i style="background:var(--skills)"></i>model, skills</span><span><i style="background:var(--tool)"></i>tools running</span></div>
+      <div class="svgbox"><svg id="c-time" role="img" aria-label="Mean minutes per episode by model and toolset, split into model and tool time"></svg></div>
+    </div>
+    <div class="chart">
+      <h2>How episodes end</h2>
+      <p>Share of the 300 episodes per condition. Finished: the model said it was done. Call limit and 30-min limit: the budget ran out.</p>
+      <div class="legend"><span><i style="background:var(--st-fin)"></i>finished</span><span><i style="background:var(--st-bud)"></i>call limit</span><span><i style="background:var(--st-time)"></i>30-min limit</span><span><i style="background:var(--st-ntc)"></i>no tool call</span><span><i style="background:var(--st-err)"></i>server error</span></div>
+      <div class="svgbox"><svg id="c-stop" role="img" aria-label="How episodes end, share per model and toolset"></svg></div>
+    </div>
+    <div class="chart">
+      <h2 id="c-scatter-h">Minutes against part complexity</h2>
+      <p id="c-scatter-p">Each dot is one episode of the model chosen below. Faces of the original CAD model, log scale.</p>
+      <div class="legend"><span><i style="background:var(--code)"></i>code</span><span><i style="background:var(--skills)"></i>skills</span></div>
+      <div class="svgbox"><svg id="c-scatter" role="img" aria-label="Minutes per episode against input faces"></svg></div>
+    </div>
+    <div class="chart">
+      <h2>Which tools take the time</h2>
+      <p>Tool hours over all 1,800 episodes of each toolset. add_code runs the agent's CadQuery and scores it against the target.</p>
+      <div class="svgbox"><svg id="c-tools" role="img" aria-label="Tool hours by tool name for code and skills"></svg></div>
+    </div>
+  </section>
+
+  <div class="tablebox"><table id="tbl" aria-label="Summary per model and toolset"></table></div>
+
+  <div class="controls">
+    <div class="ctl"><label for="model">Model</label><select id="model"></select></div>
+    <div class="ctl"><label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="gap-desc">Skills − code score, largest first</option>
+        <option value="gap-asc">Skills − code score, code ahead first</option>
+        <option value="cmin-desc">Code minutes, slowest first</option>
+        <option value="smin-desc">Skills minutes, slowest first</option>
+        <option value="faces-desc">Input faces, most first</option>
+        <option value="faces-asc">Input faces, fewest first</option>
+        <option value="sscore-asc">Skills score, lowest first</option>
+      </select></div>
+    <div class="ctl"><label for="split">Split</label>
+      <select id="split"><option value="">Both</option><option value="benchA">benchA</option><option value="benchE">benchE</option></select></div>
+    <div class="ctl"><label for="flt">Show</label>
+      <select id="flt">
+        <option value="">All parts</option>
+        <option value="sbetter">Skills ahead by 0.1 or more</option>
+        <option value="cbetter">Code ahead by 0.1 or more</option>
+        <option value="noout">Either episode built nothing</option>
+        <option value="time">Either episode hit 30 minutes</option>
+        <option value="ntc">Either episode stopped without a tool call</option>
+        <option value="err">Either episode ended on a server error</option>
+        <option value="pending">Score pending</option>
+      </select></div>
+    <div class="ctl"><label for="q">Part id</label><input id="q" type="search" placeholder="e.g. 00509562" autocomplete="off"></div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <span>Input = the CADBench mesh the agent receives (grey). Code (orange) and skills (blue) = the agent's delivered program, executed by the
+    scorer's replay; when the replay has not run yet the episode's own mesh is shown. Score = validity-gated IoU of that program against the
+    input (0 if it built nothing or an invalid solid). Faces = faces of the original CAD model, the benchmark's complexity measure. Optimizer
+    = CADFit optimizer v3 (seed 0) on the same part, for reference.</span>
+    <span>Time bar: model generating (colored) vs tools running (grey), out of the 30-minute episode limit. Ops = extrude, revolve, cut,
+    boolean, fillet, hole and similar calls in the delivered program. Scores are final: the recovery-amended pass (OPENSOURCE300_PROTOCOL.md,
+    amendment 2026-11-27), in which replays that failed for machine reasons were judged once more.</span>
+  </footer>
+</div>
+
+<script>
+const ROWS = /*DATA*/null, META = /*META*/null;
+const $ = id => document.getElementById(id);
+const MODELS = META.models, S = META.summary;
+const STOPS = [['finished', 'fin'], ['call limit', 'bud'], ['30-min limit', 'time'], ['no tool call', 'ntc'], ['server error', 'err']];
+const STOPVAR = Object.fromEntries(STOPS.map(([k, v]) => [k, `var(--st-${v})`]));
+const fmt = (v, d = 0) => v == null ? '–' : Number(v).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent, title) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (title) { const t = document.createElementNS(NS, 'title'); t.textContent = title; e.appendChild(t); }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const name = m => (MODELS.find(x => x[0] === m) || [m, m])[1];
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+
+/* findings */
+(function findings() {
+  const ms = MODELS.map(m => m[0]);
+  const code = mean(ms.map(m => S[m + '_code'].score)), sk = mean(ms.map(m => S[m + '_skills'].score));
+  const ahead = ms.filter(m => S[m + '_skills'].score > S[m + '_code'].score).length;
+  const thinkShare = m => { const t = S[m + '_code'].think + S[m + '_skills'].think, o = S[m + '_code'].tool + S[m + '_skills'].tool; return t / (t + o); };
+  const slowM = ms.filter(m => thinkShare(m) > 0.6);
+  const timeOut = ms.reduce((n, m) => n + (S[m + '_code'].stops['30-min limit'] || 0) + (S[m + '_skills'].stops['30-min limit'] || 0), 0);
+  const slowTime = slowM.reduce((n, m) => n + (S[m + '_code'].stops['30-min limit'] || 0) + (S[m + '_skills'].stops['30-min limit'] || 0), 0);
+  const noout = ms.reduce((n, m) => n + S[m + '_code'].noout + S[m + '_skills'].noout, 0);
+  const nooutCode = ms.reduce((n, m) => n + S[m + '_code'].noout, 0);
+  $('findings').innerHTML = [
+    [`${fmt(code, 2)} → ${fmt(sk, 2)}`, `mean score, code to skills, averaged over the six models; skills is ahead for ${ahead} of 6`],
+    [`${fmt(100 * mean(slowM.map(thinkShare)))}%`, `of ${slowM.map(name).join(' and ')}'s time is the model generating; for the other four, tools take most of it`],
+    ['≈ 0', 'correlation between minutes and the input\'s face count for every model and toolset: complex parts are not the slow ones'],
+    [`${fmt(timeOut)}`, `episodes hit the 30-minute limit, ${fmt(slowTime)} of them ${slowM.map(name).join(' or ')}; ${fmt(noout)} built nothing, ${fmt(nooutCode)} of those with code`],
+  ].map(([b, s]) => `<div class="finding"><b>${b}</b><span>${s}</span></div>`).join('');
+  if (META.pending) {
+    $('banner').hidden = false;
+    $('banner').innerHTML = `<b>Interim.</b> ${fmt(META.pending)} episodes, mostly gpt-oss-20b with skills, are still being rescored; their cards say "pending" and the means above use only the scored episodes.`;
+  }
+})();
+
+/* chart: time split */
+function chartTime() {
+  const svg = $('c-time'), W = 520, L = 128, R = 64, rowH = 15, gap = 10, top = 6;
+  const H = top + MODELS.length * (2 * rowH + 2 + gap) + 22;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
+  const x = v => L + (W - L - R) * v / 30;
+  for (const t of [0, 10, 20, 30]) {
+    el('line', { x1: x(t), x2: x(t), y1: top, y2: H - 18, stroke: 'var(--grid)', 'stroke-width': 1 }, svg);
+    el('text', { x: x(t), y: H - 4, 'text-anchor': 'middle' }, svg).textContent = t ? `${t} min` : '0';
+  }
+  MODELS.forEach(([m, nm], i) => {
+    const y0 = top + i * (2 * rowH + 2 + gap);
+    el('text', { x: 0, y: y0 + rowH + 5, class: 'lab' }, svg).textContent = nm;
+    ['code', 'skills'].forEach((ts, j) => {
+      const s = S[`${m}_${ts}`], y = y0 + j * (rowH + 2);
+      const tip = `${nm}, ${ts}: ${fmt(s.min, 1)} min mean (${fmt(s.think, 1)} model, ${fmt(s.tool, 1)} tools), median ${fmt(s.med, 1)}`;
+      el('rect', { x: x(0), y, width: Math.max(0, x(s.think) - x(0) - 1), height: rowH - 2, rx: 2, fill: `var(--${ts})` }, svg, tip);
+      el('rect', { x: x(s.think) + 1, y, width: Math.max(0, x(s.think + s.tool) - x(s.think) - 1), height: rowH - 2, rx: 2, fill: 'var(--tool)' }, svg, tip);
+      el('text', { x: x(s.think + s.tool) + 5, y: y + rowH - 4, class: 'val' }, svg).textContent = `${fmt(s.min, 1)}`;
+    });
+  });
+}
+
+/* chart: stop reasons */
+function chartStop() {
+  const svg = $('c-stop'), W = 520, L = 128, R = 8, rowH = 15, gap = 10, top = 6;
+  const H = top + MODELS.length * (2 * rowH + 2 + gap) + 22;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
+  const x = v => L + (W - L - R) * v;
+  for (const t of [0, 0.5, 1]) {
+    el('text', { x: x(t), y: H - 4, 'text-anchor': t === 0 ? 'start' : t === 1 ? 'end' : 'middle' }, svg).textContent = `${t * 100}%`;
+  }
+  MODELS.forEach(([m, nm], i) => {
+    const y0 = top + i * (2 * rowH + 2 + gap);
+    el('text', { x: 0, y: y0 + rowH + 5, class: 'lab' }, svg).textContent = nm;
+    ['code', 'skills'].forEach((ts, j) => {
+      const st = S[`${m}_${ts}`].stops, tot = Object.values(st).reduce((a, b) => a + b, 0), y = y0 + j * (rowH + 2);
+      let acc = 0;
+      el('text', { x: L - 6, y: y + rowH - 4, 'text-anchor': 'end' }, svg).textContent = ts;
+      for (const [k] of STOPS) {
+        const n = st[k] || 0; if (!n) continue;
+        const w = n / tot;
+        el('rect', { x: x(acc) + (acc ? 1 : 0), y, width: Math.max(0.5, x(acc + w) - x(acc) - (acc ? 1 : 0)), height: rowH - 2, rx: 2, fill: STOPVAR[k] }, svg,
+           `${nm}, ${ts}: ${k} ${n} of ${tot} (${fmt(100 * w)}%)`);
+        acc += w;
+      }
+    });
+  });
+}
+
+/* chart: minutes vs faces for one model */
+function chartScatter(m) {
+  const svg = $('c-scatter'), W = 520, H = 250, L = 40, R = 10, T = 8, B = 30;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
+  const fs = ROWS.map(r => r.faces || 1), lo = Math.log10(Math.min(...fs)), hi = Math.log10(Math.max(...fs));
+  const x = f => L + (W - L - R) * (Math.log10(Math.max(f, 1)) - lo) / (hi - lo || 1), y = v => T + (H - T - B) * (1 - Math.min(v, 32) / 32);
+  for (const t of [0, 10, 20, 30]) {
+    el('line', { x1: L, x2: W - R, y1: y(t), y2: y(t), stroke: 'var(--grid)', 'stroke-width': 1 }, svg);
+    el('text', { x: L - 6, y: y(t) + 4, 'text-anchor': 'end' }, svg).textContent = t;
+  }
+  for (let e = Math.ceil(lo); e <= Math.floor(hi); e++) {
+    el('text', { x: x(10 ** e), y: H - 12, 'text-anchor': 'middle' }, svg).textContent = fmt(10 ** e);
+  }
+  el('text', { x: (L + W) / 2, y: H - 1, 'text-anchor': 'middle' }, svg).textContent = 'input faces';
+  el('text', { x: 2, y: T + 2, 'dominant-baseline': 'hanging' }, svg).textContent = 'min';
+  for (const ts of ['code', 'skills']) {
+    for (const r of ROWS) {
+      const c = r.cells[`${m}_${ts}`];
+      el('circle', { cx: x(r.faces || 1), cy: y(c.min), r: 3.2, fill: `var(--${ts})`, 'fill-opacity': 0.55, stroke: 'var(--panel)', 'stroke-width': 0.8 }, svg,
+         `${r.id.slice(0, 8)} ${ts}: ${fmt(c.min, 1)} min, ${fmt(r.faces)} faces, score ${c.s == null ? 'pending' : fmt(c.s, 3)}`);
+    }
+  }
+  $('c-scatter-h').textContent = `Minutes against part complexity: ${name(m)}`;
+}
+
+/* chart: tool hours */
+function chartTools() {
+  const svg = $('c-tools'), W = 520, L = 128, R = 52, rowH = 14, top = 4;
+  const blocks = ['code', 'skills'].map(ts => [ts, META.tools[ts].slice(0, ts === 'code' ? 3 : 6)]);
+  const n = blocks.reduce((a, [, v]) => a + v.length, 0), H = top + n * (rowH + 4) + blocks.length * 20 + 18;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
+  const max = Math.max(...blocks.flatMap(([, v]) => v.map(d => d[1])));
+  const x = v => L + (W - L - R) * v / max;
+  let y = top;
+  for (const [ts, v] of blocks) {
+    el('text', { x: 0, y: y + 12, class: 'lab', 'font-weight': 600 }, svg).textContent = ts;
+    y += 18;
+    for (const [k, h] of v) {
+      el('text', { x: L - 6, y: y + rowH - 3, 'text-anchor': 'end' }, svg).textContent = k;
+      el('rect', { x: L, y, width: Math.max(1, x(h) - L), height: rowH - 2, rx: 2, fill: `var(--${ts})` }, svg, `${ts}: ${k} ${fmt(h, 1)} tool hours`);
+      el('text', { x: x(h) + 5, y: y + rowH - 3, class: 'val' }, svg).textContent = `${fmt(h)} h`;
+      y += rowH + 4;
+    }
+    y += 2;
+  }
+}
+
+/* table */
+(function table() {
+  const head = '<tr><th>Model</th><th>Tools</th><th>Score</th><th>Scored</th><th>Built nothing</th><th>Mean min</th><th>Median min</th><th>Model min</th><th>Tool min</th><th>Calls</th><th>30-min limit</th><th>No tool call</th><th>Server error</th></tr>';
+  const body = MODELS.flatMap(([m, nm]) => ['code', 'skills'].map((ts, j) => {
+    const s = S[`${m}_${ts}`];
+    return `<tr><td class="m">${j ? '' : nm}</td><td>${ts}</td><td>${fmt(s.score, 3)}</td><td>${s.scored}${s.pending ? ` <span class="chip">${s.pending} pending</span>` : ''}</td><td>${s.noout}</td>
+      <td>${fmt(s.min, 1)}</td><td>${fmt(s.med, 1)}</td><td>${fmt(s.think, 1)}</td><td>${fmt(s.tool, 1)}</td><td>${fmt(s.calls, 1)}</td>
+      <td>${s.stops['30-min limit'] || 0}</td><td>${s.stops['no tool call'] || 0}</td><td>${s.stops['server error'] || 0}</td></tr>`;
+  })).join('');
+  $('tbl').innerHTML = `<caption class="eyebrow" style="caption-side:top;text-align:left;padding:10px 10px 4px">Summary, 300 parts per row</caption><thead>${head}</thead><tbody>${body}</tbody>`;
+})();
+
+/* cards */
+function sprite(key, i, label) {
+  const c = i % META.cols, r = Math.floor(i / META.cols);
+  const px = META.cols > 1 ? 100 * c / (META.cols - 1) : 0, py = META.nrows > 1 ? 100 * r / (META.nrows - 1) : 0;
+  return `<div class="sp sh-${key}" role="img" aria-label="${esc(label)}" style="background-size:${META.cols * 100}% ${META.nrows * 100}%;background-position:${px}% ${py}%"></div>`;
+}
+function ep(r, m, ts) {
+  const c = r.cells[`${m}_${ts}`];
+  const sc = c.s == null ? '' : c.s >= 0.95 ? 'score-good' : c.s < 0.5 ? 'score-bad' : '';
+  const w = v => (100 * Math.min(v, 30) / 30).toFixed(1);
+  const ops = c.ops != null ? `${fmt(c.ops)} ops` : '';
+  return `<div class="ep"><div class="t"><i style="background:var(--${ts})"></i>${ts}</div>
+    <div class="sc ${sc}">${c.s == null ? 'pending' : fmt(c.s, 3)}</div>
+    <div class="ln">${fmt(c.min, 1)} min · ${fmt(c.calls)} calls${ops ? ' · ' + ops : ''}</div>
+    <div class="bar" role="img" aria-label="${fmt(c.think, 1)} min model, ${fmt(c.tool, 1)} min tools">
+      <i style="width:${w(c.think)}%;background:var(--${ts})" title="model ${fmt(c.think, 1)} min"></i><i style="width:${w(c.tool)}%;background:var(--tool)" title="tools ${fmt(c.tool, 1)} min"></i></div>
+    <div class="stop"><i style="background:${STOPVAR[c.stop] || 'var(--muted)'}"></i>${esc(c.stop)}${c.st === 'no output' ? ' · built nothing' : c.st === 'invalid' ? ' · invalid solid' : ''}</div></div>`;
+}
+function card(r, m) {
+  const code = r.cells[`${m}_code`], sk = r.cells[`${m}_skills`];
+  const view = (ts, c) => `<figure>${c.st === 'no output' ? `<div class="sp"></div><div class="none">built<br>nothing</div>` : sprite(`${m}_${ts}`, r.i, `${ts} result for ${r.id.slice(0, 8)}`)}<figcaption>${ts.toUpperCase()}</figcaption></figure>`;
+  return `<article class="card">
+    <div class="views"><figure>${sprite('input', r.i, `Input mesh of ${r.id.slice(0, 8)}`)}<figcaption>INPUT</figcaption></figure>${view('code', code)}${view('skills', sk)}</div>
+    <div class="body">
+      <div class="head"><span class="pid" title="${r.id}">${r.id.slice(0, 8)}</span><span class="chip">${r.split || ''}</span></div>
+      <div class="meta">${fmt(r.faces)} faces · ${fmt(100 * r.curved)}% curved${r.opt != null ? ` · optimizer ${fmt(r.opt, 3)} in ${fmt(r.optmin, 0)} min` : ''}</div>
+      <div class="eps">${ep(r, m, 'code')}${ep(r, m, 'skills')}</div>
+    </div></article>`;
+}
+function view() {
+  const m = $('model').value, [key, dir] = $('sort').value.split('-'), sp = $('split').value, f = $('flt').value, q = $('q').value.trim();
+  const C = r => r.cells[`${m}_code`], K = r => r.cells[`${m}_skills`];
+  const gap = r => (K(r).s ?? NaN) - (C(r).s ?? NaN);
+  const any = (r, p) => p(C(r)) || p(K(r));
+  const val = r => key === 'gap' ? gap(r) : key === 'cmin' ? C(r).min : key === 'smin' ? K(r).min : key === 'faces' ? r.faces : key === 'sscore' ? (K(r).s ?? 2) : 0;
+  let rs = ROWS.filter(r => (!sp || r.split === sp) && (!q || r.id.includes(q)) && (
+    !f || (f === 'sbetter' && gap(r) >= 0.1) || (f === 'cbetter' && gap(r) <= -0.1) ||
+    (f === 'noout' && any(r, c => c.st === 'no output')) || (f === 'time' && any(r, c => c.stop === '30-min limit')) ||
+    (f === 'ntc' && any(r, c => c.stop === 'no tool call')) || (f === 'err' && any(r, c => c.stop === 'server error')) ||
+    (f === 'pending' && any(r, c => c.s == null))));
+  rs.sort((a, b) => { const x = val(a), y = val(b); if (isNaN(x)) return 1; if (isNaN(y)) return -1; return dir === 'asc' ? x - y : y - x; });
+  $('grid').innerHTML = rs.length ? rs.map(r => card(r, m)).join('') : '<p class="empty">No part matches these filters. Clear the part id or choose "All parts".</p>';
+  $('count').textContent = `${rs.length} of ${ROWS.length} parts`;
+  chartScatter(m);
+  try { localStorage.setItem('os300atlas', JSON.stringify({ m, s: $('sort').value, sp, f })); } catch (e) {}
+}
+$('model').innerHTML = MODELS.map(([m, nm]) => `<option value="${m}">${nm}</option>`).join('');
+try { const s = JSON.parse(localStorage.getItem('os300atlas') || 'null'); if (s) { $('model').value = s.m; $('sort').value = s.s; $('split').value = s.sp; $('flt').value = s.f; } } catch (e) {}
+if (!$('model').value) $('model').value = MODELS[0][0];
+['model', 'sort', 'split', 'flt'].forEach(id => $(id).addEventListener('change', view));
+$('q').addEventListener('input', view);
+chartTime(); chartStop(); chartTools(); view();
+</script>
