@@ -194,3 +194,68 @@ not as preregistered.
   ran >8 h single-threaded with JOBS=1, blocking every later part (2,265 of 3,300 cached). 29397382 was
   cancelled and the step resubmitted with JOBS=4 (job 29477571; parallelism only, per-part values and seeds
   unchanged), so the slow part no longer blocks the rest.
+- **2026-11-21.** Surface job 29477571 hit its 2-day limit; resubmitted unchanged as 29712456 (two accidental
+  duplicate submissions, 29712610/29712611, were cancelled while pending, before running). 29712456 completed
+  2026-11-21 20:12 EST with all 3,300 part scores (h2_detail.json; 3,243 scored boundaries, 180 via the
+  winding-number fallback). Filled in paper_numbers.py as hSurf* (gated fscore_half, seed means).
+- **2026-11-30.** Released arms: 9 of 12 chunks of 29477528 completed on 11-17; chunks 0, 6 and 9 hit the
+  12 h limit with 13 rel parts not started or unfinished (287/300 rel final_iou.json, 297/300 relx).
+  Resubmitted unchanged for exactly those chunks (run_parallel_arms.sh skips finished parts), on
+  mit_preemptable with a 2-day limit (job 31130356; time limit and partition only).
+
+- **2026-12-04.** Released arms complete: job 31130356 finished (chunk 6 ran 26 h, ending with relx's
+  delivery for 00979463, a 300 MB target). Scoring (score1, h2_src_c3, cached per part) needed two
+  resubmissions because four parts with 40-300 MB targets did not finish within 12 h (31257744/5 timed
+  out; 31361175/7 on mit_preemptable with a 2-day limit completed; time limit and partition only).
+  h2_env_clear.py --dry-run: 0 eligible parts in rel and relx, so no recovery pass was needed and the
+  records are terminal. One stale relx record found: 00867782 (rel search interrupted by the 11-17 time
+  limit; run_part then delivered relx with "released run wrote no final program"; the resubmission
+  finished rel's search on 11-30 but kept the existing relx record because run_part only re-delivers when
+  relx's final_iou.json is absent). It is the only part whose rel final_iou.json is newer than its relx
+  record. Its relx record was moved aside (bench/runs/h2s0_relx_stale_00867782_final_iou.json) and the
+  same frozen delivery step rerun, then relx rescored (job 31705389). Analysis:
+  bench/analysis/released_contrasts.py -> results/heldout/released/released_contrasts.json; d0/dx are the
+  recovered records. 12 rel parts wrote no final program (released run; 2 of them "no valid operations").
+
+- **2026-12-05. Amendment: clean confirmation replay (review round 5, MAJOR 2), evaluation only,
+  written before any confirmation record exists.** Scope: the primary optimizer arms h2s0_d0 and h2s0_dx
+  and the four open-weight cells whose contrast the recovery changed most (devstral2-24b and gptoss-20b,
+  code and skills): 1,800 frozen deliveries on the 300 fresh2 parts. Nothing is regenerated.
+  Procedure (bench/confirm_replay.py, wrapper bench/confirm_job.sh): each delivered program is copied to a
+  fresh folder under bench/runs/confirm so no cached record is reused, and replayed with its study's frozen
+  scorer (h2_src_c3 for the optimizer arms, tv_v3_src_p for the open-weight cells; both have the same
+  cad_replay: sandbox, 900 s limit, one retry of a silent crash). Where the rebuilt mesh equals the mesh
+  the original pass judged (same bytes, or same vertex and face arrays) the original iou_cad is carried over
+  (the judge is deterministic in target, mesh and seed) and marked reused; otherwise the mesh is judged
+  again. Controls: a preflight replay of a fixed box program before the first part and after every 25
+  parts, stopping the job (resumable) if it fails; 8 workers per node; one seed-0 shuffled order per study,
+  sharded round-robin so every shard interleaves arms; host, CPU, memory and job id recorded per shard.
+  There is no recovery pass in the confirmation run: every outcome is final. Reported: per arm, agreement
+  of the validity class (valid / built-invalid / build error / missing / setup / resource) between the
+  confirmation pass and both the original and the recovered records, the number of parts whose gated IoU
+  differs by more than 0.005, the persistent failures by class, and the primary contrasts (dx - d0; CADFit -
+  code for the two models) recomputed on the confirmation records with the declared bootstrap and sign
+  test. The existing original and recovered analyses are kept unchanged; the confirmation pass is reported
+  beside them, not substituted.
+  Note (2026-12-06, after a 12-replay smoke test, jobs 31824815/7, and before the full pass, jobs
+  31978088-95): agreement is computed on the outcome class with "missing" and "build error" merged as
+  "no shape", because the open-weight scorer records an episode that wrote no mesh as nothing delivered
+  without replaying it, while the confirmation pass replays every program present. The finer classes
+  are still reported. In the smoke test, 11 of 12 meshes were identical to the originals; the twelfth
+  was judged again and gave the original value (0.9464).
+- **2026-12-06. Confirmation replay complete** (jobs 31978088-95; shards first submitted with a 2-day limit,
+  lowered to 12 h while pending so mit_normal could run them; time limit only). 1,800 records, each part once;
+  74 of 74 preflight replays passed; 60 meshes judged again, the rest identical to the originals. Shard
+  cf_h21 logged 10 oom_kill events (replay subprocesses; recorded as rc -9 resource outcomes) and completed.
+  Agreement with the recovered records (bench/analysis/confirm_agreement.py ->
+  results/heldout/confirm/confirm_agreement.json): outcome class 300/300 d0, 294/300 dx, 1,200/1,200
+  open-weight; gated IoU moved by more than 0.005 on 1 d0 part (re-tessellated and re-judged, 0.9068 ->
+  0.9001) and no other. d0's 10 resource failures recurred on the same parts. The 6 differing dx parts are
+  the terminal setup failures, valid in this pass: dx 0.918, dx - d0 +0.121 [+0.089, +0.155] (48/1), against
+  the reported +0.104. Recomputed CADFit - code: Devstral +0.479, gpt-oss-20b +0.412 (unchanged). Reported
+  beside the existing analyses (paper Sec. 4, Sec. 7 Study 4, App. recovery), not substituted.
+- **2026-12-07. Sensitivity analyses added after review round 6 (not preregistered; reported analyses
+  unchanged).** bench/analysis/cohort_sensitivity.py -> results/heldout/cohort_sensitivity.json:
+  document-hash overlap of fresh2 with the development cohorts (12 parts, 9 hashes; 289 documents among
+  300 parts), dx - d0 and the six open-weight contrasts without those parts and with a document-cluster
+  bootstrap, and v2 - dx against the confirmation-replay dx (+0.011 [+0.002, +0.021], 54/21).

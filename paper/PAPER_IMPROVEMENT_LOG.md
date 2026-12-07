@@ -8,7 +8,8 @@
 | Round 1 | 5/10 | No | d0 correctly identified as our pre-repair beam-search configuration (not released CADFit); pending analyses described accurately (re-judging is geometric re-scoring, no common trim replay); package-level tool claims; judge/arm/rewrite methods appendix; Holm citation; positioning table by evaluation design; defensive phrasing removed; dot-and-interval figures with grayscale-safe markers; hidelinks; shorter title; 4-decimal contrasts |
 | Round 2 | 5/10 (round 3 fresh review of 934c2bb) | No | Amendment in abstract, trim common replay, timing confound quantified, positioning criteria, floating-point claim corrected, full Study 3 table; rejudge + trim common filled |
 | Round 3 | 5/10 (round 4 fresh review of dd53675) | No | Study 3 claim narrowed to within-package + interaction (not established); 'output-preserving' → algebraic equality + dev tests; abstract names v3; concrete judge wording; intro opens on the problem; CADFather row corrected; cadrille/CADEvolve cited; d0-not-released limitation; figure fixes |
-| Round 4 | not yet reviewed | — | Median caption error fixed; intro claim limited to the audited implementation; timing stated as observed everywhere; Study 3 judge-path usage + exact-only and ±0.005 sensitivity; shared-hash sensitivity; interaction moved to Limitations; pending sentence neutral; CADSmith/RA-CAD URLs |
+| Round 4 | 5/10 (round 5 fresh review, with new Study 4) | No | Median caption error fixed; intro claim limited to the audited implementation; timing stated as observed everywhere; Study 3 judge-path usage + exact-only and ±0.005 sensitivity; shared-hash sensitivity; interaction moved to Limitations; pending sentence neutral; CADSmith/RA-CAD URLs |
+| Round 5 | not yet reviewed | — | Study 4 (open-weight, 300 parts) added; time/capability claims restated as measured; CADBench positioning and prospective column qualified; StepCAD/ToolCAD/CADMAGEDDON cited; CADFit ICML metadata; gpt-oss bib fixed; Fig. 4 placement |
 
 ## Round 1 Review (GPT-6-Astra xhigh, fresh thread 01a1b90e-bd8a-7113-92c4-9f0e0e0da828)
 <details><summary>Verbatim review (round 1)</summary>
@@ -477,3 +478,89 @@ No clearly essential omission is apparent from the supplied related-work coverag
 ### PDFs
 - main_round4_start.pdf: before round 4 fixes (commit dd53675)
 - main_round4.pdf: after round 4 fixes (14 pages; main text ends p. 9; 0 overfull, 0 undefined)
+
+
+## Round 5 Review (GPT-6-Astra xhigh, fresh thread 01a22f0f-b4ca-7651-b9cd-32f57d57533b) — 5/10, No
+
+Reviewed main_round5_start.pdf (paper with the new Study 4, open-weight agents on 300 parts). Full review text: review_round5.md.
+- MAJOR 1: released-CADFit control missing (needs experiment; arms h2s0_rel/relx running, job 31130356).
+- MAJOR 2: evaluator repeatability after large recovery amendments; asks for a clean confirmation replay of frozen deliveries (evaluation-only experiment).
+- MAJOR 3: "episode time tracks the model, not the part's complexity" and "stages worth most to an agent that cannot write geometry" exceed evidence (writing).
+- MAJOR 4: chronological Study 1–4 narrative; Study 3 over-weighted; open-weight result under-weighted (writing, restructure).
+- MAJOR 5: positioning vs CADBench; "prospective" column too broad for Study 4 (writing).
+- MINOR: abstract equivalence wording; name the sign test; v2/v3 package naming; benchA/benchE meaning; hardware/software versions; "exact" vs Boolean path; malformed gpt-oss bib author; missing refs StepCAD, ToolCAD, CADMAGEDDON; CADFit ICML metadata.
+- Visual: Figure 4 before its section; Table 3 timing block layout; small resized appendix tables; Figure 2 colour scale/inset; Figure 3 hatching.
+
+### Fixes implemented (2026-11-30)
+1. MAJOR 3: abstract, intro, Study 4 and discussion restated as measured: little rank association of episode minutes with face count (censoring and single complexity measure noted); much of the time is model generation; Opus near ceiling and protocols differ, no capability mechanism claimed.
+2. Defeat transitions removed ("yet", "Even so", "at most a small").
+3. MAJOR 5: CADBench's evaluation (executes, valid solid, medians with failures as zero; verified on arXiv 2605.10873v2) stated in related work and as a row in the positioning table; "prospective" qualified (Studies 1–3; Study 4 reuses fresh2); "zero-inclusive" for this work says means.
+4. Abstract: revised package described as exact-arithmetic-equal rewrites identical on development tests; "not significant by its declared sign test".
+5. Appendix: Boolean path instead of "exactly"; original/revised package instead of tools v2/v3.
+6. References: StepCAD, ToolCAD, CADMAGEDDON added and cited (verified on arXiv/ACL Anthology); CADFit updated to ICML 2026 (PMLR 306); gpt-oss author field fixed; title casing protected.
+7. Intro: judge mechanics left to Section 3.
+8. Figure 4 moved after Study 3's design paragraph.
+
+### Not addressed (need experiments or the user's decision)
+- MAJOR 1 released-CADFit control: running; to be added when scored.
+- MAJOR 2 clean confirmation replay: a new evaluation-only job; not started.
+- MAJOR 4 narrative restructure around three questions: large rewrite, not done.
+- benchA/benchE description, hardware/software version table, Figure 2 colour scale/inset, Figure 3 hatching, Table 3 timing layout, wider appendix tables.
+
+### PDFs
+- main_round5_start.pdf: with Study 4, before round-5 fixes
+- main_round5.pdf: after round-5 fixes (16 pages; main text ends p. 9; 0 overfull, 0 undefined)
+
+### Fixes implemented (2026-12-06)
+- MAJOR 2 (clean confirmation replay): done. 1,800 frozen deliveries (d0, dx; Devstral and gpt-oss-20b, both
+  toolsets) replayed from fresh folders with preflight sandbox checks, fixed workers, interleaved order,
+  hardware recorded (bench/confirm_replay.py; amendment 2026-12-05). Outcome class agrees with the recovered
+  records on 300/300 d0, 294/300 dx (the 6 terminal setup failures now valid; dx - d0 +0.121), 1,200/1,200
+  open-weight. Reported in Sec. 4 (Recovery amendment), Study 4 design, App. recovery ("Confirmation replay").
+- Failure causes: released code's 14 missing deliveries (10 own step timeouts, 2 crashes on non-watertight
+  targets, 2 no valid operation; d0 valid on 13) and OCC causes of all 41 built-invalid rel/d0 deliveries
+  (App. failures; one clause in Sec. 4).
+- Main text still ends on p. 9 (limitations and Study 4 sentences tightened); 17 pages total.
+- Remaining: MAJOR 4 narrative restructure.
+
+## Round 6 (2026-12-07)
+
+### Restructure (MAJOR 4, round 5), before the round-6 review
+- Main text organized around three questions: Sec. 4 "Does search success survive program delivery?"
+  (optimizer), Sec. 5 "How much do geometric tools help agents?" (open-weight study first, then the Claude
+  study), Sec. 6 "Which implementation costs limit the tools?" (where agent time goes, measured bottleneck,
+  revised package, package study, time). Studies renumbered by order of appearance: 1 optimizer,
+  2 open-weight, 3 frontier agents, 4 revised package. 6b_opensource.tex merged into 5_agents.tex.
+- Abstract and introduction rewritten around the three questions, open-weight gains promoted to Q2.
+- Low-level profiling and equivalence-test detail moved to App. "Rewrites intended to preserve outputs";
+  measured bottleneck and tested changes kept in Sec. 6. Appendix sections reordered to follow the paper.
+- Pre-restructure sources backed up to the session scratchpad (pre_restructure/).
+
+### Round 6 review (GPT-6-Astra xhigh, fresh thread 01a24ee7-8b69-7411-a5c7-07b55946ee4d) — 6/10, Almost
+Full text: review_round6.md. No critical flaw. MAJOR: W1 confirmation replay not propagated to the v2 stage
+attribution; W2 speed-to-quality causal compression in abstract/intro/discussion; W3 document-hash overlap
+incompletely disclosed; W4 repeated procedural qualifications. MINOR: "matches" for relx-d0; in-episode check
+limits; CADFather final replay marked n.r.; define OCC; Fig. 1(b) package; Fig. 2 unreferenced; Table 5 tiny;
+floats; new concurrent refs ABRA-CAD and ICAD.
+
+### Fixes implemented (2026-12-07)
+1. W1: bench/analysis/cohort_sensitivity.py; v2 - dx against the confirmation-replay dx is +0.011
+   [+0.002, +0.021] (54/21) vs reported +0.028; stated beside the stage result (Sec. 4) and in the intro.
+   Abstract: the confirmation replay "supports" (not "reproduces") the amended result.
+2. W2: intro Q3 heading "Executed checks dominate tool time"; abstract and discussion state time and quality
+   separately; Limitations (vi) adds that speed is not isolated as the cause of any quality change.
+3. W3: App. Cohorts reports 12 fresh2 parts sharing 9 document hashes with development cohorts and 289
+   documents among 300 parts; exclusion sensitivity (dx - d0 +0.107 [+0.072, +0.142]; open-weight +0.183 to
+   +0.480) and document-cluster bootstrap (dx - d0 [+0.072, +0.136]; open-weight lower bounds >= +0.136).
+   Limitations (iii) notes cohorts exclude model indices, not documents.
+4. W4: abstract no longer ends on the non-significant test; discussion synthesis ends on supported findings;
+   intro stacked parenthetical removed; procedural detail (Study 2 original-record contrasts, unverified
+   counts, trim decomposition, rerun causes) moved to the appendix.
+5. Minors: relx-d0 stated as a mean difference with interval; harness states in-episode limits (original
+   180 s replay, judge unbounded; revised 120 s per check); CADFather row corrected from v3 Sec. 4.5 (verified
+   verbatim: CADBench evaluator, 30 s limit incl. execution, failures as zero), bib to v3; ABRA-CAD and ICAD
+   cited and ABRA-CAD added to Table 5 (verified on arXiv, 2026-11-27); OCC defined in the abstract; Fig. 1(b)
+   caption names the original package; Fig. 2 referenced in Sec. 4; Table 5 reflowed without scaling.
+- Not done: Fig. 1(b) replacement by the open-weight panel; Fig. 2 label text; paired-difference inset in
+  Fig. 4; Table 2 compression.
+- Build: 684 macros, 0 pending; main text ends p. 9; 18 pages; 0 overfull, 0 undefined. PDF: main_round6.pdf.

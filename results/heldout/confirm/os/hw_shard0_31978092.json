@@ -1,0 +1,14 @@
+{
+ "host": "node5900-c1",
+ "slurm_job": "31978092",
+ "cpu": "Intel(R) Xeon(R) 6776P",
+ "nproc": 256,
+ "mem": "MemTotal:       2113019708 kB",
+ "kernel": "6.12.0-211.47.1.el10_2.x86_64",
+ "python": "3.10.12",
+ "workers": 8,
+ "src": "/orcd/pool/007/a_lin/cadfit/bench/runs/tv_v3_src_p",
+ "shard": 0,
+ "nshards": 4,
+ "started": "2026-12-06T17:26:31"
+}

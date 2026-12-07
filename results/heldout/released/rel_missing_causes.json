@@ -1,0 +1,61 @@
+{
+ "source": "released run logs (bench/runs/arms_logs, run_parallel_arms.sh chunks of jobs 29477528/31130356): last step and error per part",
+ "parts": {
+  "00045176": {
+   "class": "step timeout",
+   "detail": "search 3000 s"
+  },
+  "00146606": {
+   "class": "step timeout",
+   "detail": "translation analysis 3600 s"
+  },
+  "00178638": {
+   "class": "step timeout",
+   "detail": "extract planar contours 300 s"
+  },
+  "00280168": {
+   "class": "step timeout",
+   "detail": "extract planar contours 300 s"
+  },
+  "00305115": {
+   "class": "step timeout",
+   "detail": "extract axis-aligned sketches 300 s"
+  },
+  "00389271": {
+   "class": "step timeout",
+   "detail": "translation analysis 3600 s"
+  },
+  "00440802": {
+   "class": "step timeout",
+   "detail": "extract planar contours 300 s"
+  },
+  "00627178": {
+   "class": "step timeout",
+   "detail": "split axis loops 120 s after JSONDecodeError"
+  },
+  "00716420": {
+   "class": "step timeout",
+   "detail": "translation analysis 3600 s"
+  },
+  "00928992": {
+   "class": "step timeout",
+   "detail": "extract planar contours 300 s"
+  },
+  "00225248": {
+   "class": "crash",
+   "detail": "segfault (exit 139) after loading; non-watertight target"
+  },
+  "00728737": {
+   "class": "crash",
+   "detail": "segfault (exit 139) after loading; non-watertight target"
+  },
+  "00695178": {
+   "class": "no valid operations",
+   "detail": "no valid operations after evaluation"
+  },
+  "00714893": {
+   "class": "no valid operations",
+   "detail": "no valid operations found"
+  }
+ }
+}

@@ -3,14 +3,30 @@
 \newcommand{\cAddCodeShareHi}{89}
 \newcommand{\cAddCodeShareLo}{84}
 \newcommand{\cCostRetained}{81.40}
+\newcommand{\cDX}{0.918}
+\newcommand{\cDXAgree}{294}
+\newcommand{\cDXSetupValid}{6}
+\newcommand{\cDXvsDZero}{+0.121}
+\newcommand{\cDXvsDZeroCI}{[+0.089, +0.155]}
+\newcommand{\cDXvsDZeroWL}{48/1}
+\newcommand{\cDZeroAgree}{300}
+\newcommand{\cDZeroMoved}{1}
+\newcommand{\cDZeroResource}{10}
 \newcommand{\cDelivered}{472}
 \newcommand{\cDeliveredValid}{472}
+\newcommand{\cDevstral}{+0.479}
 \newcommand{\cDiscardedCost}{8.95}
 \newcommand{\cDiscardedDiagnosed}{44}
 \newcommand{\cDiscardedRecords}{35}
 \newcommand{\cDiscardedTimeoutEpisodes}{43}
 \newcommand{\cDiscardedTimeouts}{578}
+\newcommand{\cGptSmall}{+0.412}
+\newcommand{\cJudged}{60}
 \newcommand{\cMaxCall}{1776}
+\newcommand{\cN}{1{,}800}
+\newcommand{\cOSAgree}{1{,}200}
+\newcommand{\cOSMoved}{0}
+\newcommand{\cOSN}{1{,}200}
 \newcommand{\cOpusCode}{0.975}
 \newcommand{\cOpusCodeA}{0.972}
 \newcommand{\cOpusCodeCI}{[0.965, 0.984]}
@@ -63,6 +79,7 @@
 \newcommand{\cPipeVTwoA}{0.943}
 \newcommand{\cPipeVTwoCI}{[0.928, 0.969]}
 \newcommand{\cPipeVTwoE}{0.960}
+\newcommand{\cPreflights}{74 of 74}
 \newcommand{\cSonnetCode}{0.946}
 \newcommand{\cSonnetCodeA}{0.943}
 \newcommand{\cSonnetCodeCI}{[0.931, 0.959]}
@@ -221,6 +238,10 @@
 \newcommand{\hDXvsDZeroNeutral}{253}
 \newcommand{\hDXvsDZeroP}{$<10^{-4}$}
 \newcommand{\hDXvsDZeroWL}{43/4}
+\newcommand{\hDXvsRelX}{+0.105}
+\newcommand{\hDXvsRelXCI}{[+0.075, +0.137]}
+\newcommand{\hDXvsRelXP}{$<10^{-4}$}
+\newcommand{\hDXvsRelXWL}{227/19}
 \newcommand{\hDZero}{0.798}
 \newcommand{\hDZeroA}{0.713}
 \newcommand{\hDZeroE}{0.882}
@@ -229,6 +250,21 @@
 \newcommand{\hHoursDZero}{37}
 \newcommand{\hHoursVThree}{75}
 \newcommand{\hHoursVTwo}{67}
+\newcommand{\hInvDZeroN}{23}
+\newcommand{\hInvDZeroNest}{6}
+\newcommand{\hInvDZeroOneSolid}{11}
+\newcommand{\hInvDZeroOther}{1}
+\newcommand{\hInvDZeroRev}{2}
+\newcommand{\hInvDZeroSelf}{11}
+\newcommand{\hInvDZeroShell}{3}
+\newcommand{\hInvOverlap}{4}
+\newcommand{\hInvRelN}{18}
+\newcommand{\hInvRelNest}{1}
+\newcommand{\hInvRelOneSolid}{12}
+\newcommand{\hInvRelOther}{0}
+\newcommand{\hInvRelRev}{3}
+\newcommand{\hInvRelSelf}{14}
+\newcommand{\hInvRelShell}{0}
 \newcommand{\hMeanVThreex}{0.936}
 \newcommand{\hMeanVTwox}{0.930}
 \newcommand{\hMedDX}{5.5}
@@ -253,10 +289,46 @@
 \newcommand{\hRejudge}{0.0001}
 \newcommand{\hRejudgeArm}{0.0002}
 \newcommand{\hRejudgeMinLo}{+0.0004}
+\newcommand{\hRel}{0.739}
+\newcommand{\hRelBuildError}{0}
+\newcommand{\hRelBuiltInvalid}{18}
+\newcommand{\hRelMissCrash}{2}
+\newcommand{\hRelMissDZeroValid}{13}
+\newcommand{\hRelMissNoOps}{2}
+\newcommand{\hRelMissTimeout}{10}
+\newcommand{\hRelMissing}{14}
+\newcommand{\hRelResource}{0}
+\newcommand{\hRelSetup}{0}
+\newcommand{\hRelValid}{268}
+\newcommand{\hRelX}{0.796}
+\newcommand{\hRelXBuildError}{0}
+\newcommand{\hRelXBuiltInvalid}{0}
+\newcommand{\hRelXMissing}{14}
+\newcommand{\hRelXResource}{0}
+\newcommand{\hRelXSetup}{0}
+\newcommand{\hRelXValid}{286}
+\newcommand{\hRelXvsDZero}{\textminus{}0.002}
+\newcommand{\hRelXvsDZeroCI}{[\textminus{}0.047, +0.044]}
+\newcommand{\hRelXvsDZeroP}{$<10^{-4}$}
+\newcommand{\hRelXvsDZeroWL}{50/204}
+\newcommand{\hRelXvsRel}{+0.057}
+\newcommand{\hRelXvsRelCI}{[+0.035, +0.080]}
+\newcommand{\hRelXvsRelP}{$<10^{-4}$}
+\newcommand{\hRelXvsRelWL}{50/0}
+\newcommand{\hRelvsDZero}{\textminus{}0.058}
+\newcommand{\hRelvsDZeroCI}{[\textminus{}0.107, \textminus{}0.010]}
+\newcommand{\hRelvsDZeroP}{$<10^{-4}$}
+\newcommand{\hRelvsDZeroWL}{44/211}
 \newcommand{\hRepassHi}{+0.0029}
 \newcommand{\hRepassLo}{\textminus{}0.0031}
 \newcommand{\hSection}{0.823}
-\newcommand{\hSurface}{\pending{surface agreement (running)}}
+\newcommand{\hSurfBuilt}{3{,}243}
+\newcommand{\hSurfDX}{0.88}
+\newcommand{\hSurfDZero}{0.78}
+\newcommand{\hSurfTrim}{0.92}
+\newcommand{\hSurfVThree}{0.91}
+\newcommand{\hSurfVTwo}{0.90}
+\newcommand{\hSurfWinding}{180}
 \newcommand{\hTrim}{0.945}
 \newcommand{\hTrimA}{0.933}
 \newcommand{\hTrimCommon}{0.945}
@@ -302,6 +374,148 @@
 \newcommand{\hValidVThreeLo}{298}
 \newcommand{\hValidVTwoHi}{299}
 \newcommand{\hValidVTwoLo}{298}
+\newcommand{\kDXDocCI}{[+0.072, +0.136]}
+\newcommand{\kDXNoDev}{+0.107}
+\newcommand{\kDXNoDevCI}{[+0.072, +0.142]}
+\newcommand{\kFreshTwoDocs}{289}
+\newcommand{\kOSDocLo}{+0.136}
+\newcommand{\kOSNoDevHi}{+0.480}
+\newcommand{\kOSNoDevLo}{+0.183}
+\newcommand{\kOverlapDocs}{9}
+\newcommand{\kOverlapParts}{12}
+\newcommand{\kVTwoConf}{+0.011}
+\newcommand{\kVTwoConfCI}{[+0.002, +0.021]}
+\newcommand{\kVTwoConfP}{$0.0002$}
+\newcommand{\kVTwoConfWL}{54/21}
+\newcommand{\oBothHi}{+0.479}
+\newcommand{\oBothLo}{+0.108}
+\newcommand{\oCodeHi}{0.597}
+\newcommand{\oCodeLo}{0.297}
+\newcommand{\oDevstralCode}{0.297}
+\newcommand{\oDevstralCodeMin}{8.9}
+\newcommand{\oDevstralCodeModel}{39}
+\newcommand{\oDevstralCodeNoOut}{14}
+\newcommand{\oDevstralCodeTimeLimit}{21}
+\newcommand{\oDevstralCodeValid}{286}
+\newcommand{\oDevstralDiff}{+0.479}
+\newcommand{\oDevstralDiffCI}{[+0.446, +0.512]}
+\newcommand{\oDevstralHolm}{8.5\times10^{-64}}
+\newcommand{\oDevstralSkills}{0.775}
+\newcommand{\oDevstralSkillsMin}{6.7}
+\newcommand{\oDevstralSkillsModel}{18}
+\newcommand{\oDevstralSkillsNoOut}{2}
+\newcommand{\oDevstralSkillsTimeLimit}{13}
+\newcommand{\oDevstralSkillsValid}{296}
+\newcommand{\oDevstralWL}{284/16}
+\newcommand{\oDiffHi}{+0.479}
+\newcommand{\oDiffLo}{+0.192}
+\newcommand{\oEpisodes}{3{,}600}
+\newcommand{\oGemmaCode}{0.502}
+\newcommand{\oGemmaCodeMin}{29.3}
+\newcommand{\oGemmaCodeModel}{66}
+\newcommand{\oGemmaCodeNoOut}{95}
+\newcommand{\oGemmaCodeTimeLimit}{266}
+\newcommand{\oGemmaCodeValid}{205}
+\newcommand{\oGemmaDiff}{+0.339}
+\newcommand{\oGemmaDiffCI}{[+0.296, +0.382]}
+\newcommand{\oGemmaHolm}{1.8\times10^{-43}}
+\newcommand{\oGemmaSkills}{0.841}
+\newcommand{\oGemmaSkillsMin}{22.1}
+\newcommand{\oGemmaSkillsModel}{60}
+\newcommand{\oGemmaSkillsNoOut}{1}
+\newcommand{\oGemmaSkillsTimeLimit}{148}
+\newcommand{\oGemmaSkillsValid}{298}
+\newcommand{\oGemmaWL}{258/34}
+\newcommand{\oGptBigCode}{0.597}
+\newcommand{\oGptBigCodeMin}{11.9}
+\newcommand{\oGptBigCodeModel}{50}
+\newcommand{\oGptBigCodeNoOut}{1}
+\newcommand{\oGptBigCodeTimeLimit}{23}
+\newcommand{\oGptBigCodeValid}{296}
+\newcommand{\oGptBigDiff}{+0.230}
+\newcommand{\oGptBigDiffCI}{[+0.199, +0.262]}
+\newcommand{\oGptBigHolm}{3.2\times10^{-46}}
+\newcommand{\oGptBigSkills}{0.828}
+\newcommand{\oGptBigSkillsMin}{8.6}
+\newcommand{\oGptBigSkillsModel}{41}
+\newcommand{\oGptBigSkillsNoOut}{0}
+\newcommand{\oGptBigSkillsTimeLimit}{6}
+\newcommand{\oGptBigSkillsValid}{299}
+\newcommand{\oGptBigWL}{262/31}
+\newcommand{\oGptSmallCode}{0.302}
+\newcommand{\oGptSmallCodeMin}{11.5}
+\newcommand{\oGptSmallCodeModel}{27}
+\newcommand{\oGptSmallCodeNoOut}{125}
+\newcommand{\oGptSmallCodeTimeLimit}{29}
+\newcommand{\oGptSmallCodeValid}{173}
+\newcommand{\oGptSmallDiff}{+0.412}
+\newcommand{\oGptSmallDiffCI}{[+0.366, +0.457]}
+\newcommand{\oGptSmallHolm}{8.2\times10^{-47}}
+\newcommand{\oGptSmallSkills}{0.714}
+\newcommand{\oGptSmallSkillsMin}{10.1}
+\newcommand{\oGptSmallSkillsModel}{25}
+\newcommand{\oGptSmallSkillsNoOut}{27}
+\newcommand{\oGptSmallSkillsTimeLimit}{22}
+\newcommand{\oGptSmallSkillsValid}{273}
+\newcommand{\oGptSmallWL}{257/28}
+\newcommand{\oHolmMax}{1.5\times10^{-15}}
+\newcommand{\oModelShareHi}{95}
+\newcommand{\oModelShareLo}{60}
+\newcommand{\oNoOutCode}{357}
+\newcommand{\oNoOutSkills}{104}
+\newcommand{\oOtherMinHi}{11.9}
+\newcommand{\oOtherMinLo}{4.2}
+\newcommand{\oPreDevstralDiff}{+0.008}
+\newcommand{\oPreGemmaDiff}{+0.339}
+\newcommand{\oPreGptBigDiff}{+0.261}
+\newcommand{\oPreGptSmallDiff}{\textminus{}0.293}
+\newcommand{\oPreOtherMax}{0.031}
+\newcommand{\oPreQwenDenseDiff}{+0.195}
+\newcommand{\oPreQwenMoEDiff}{+0.283}
+\newcommand{\oQwenDenseCode}{0.479}
+\newcommand{\oQwenDenseCodeMin}{23.6}
+\newcommand{\oQwenDenseCodeModel}{95}
+\newcommand{\oQwenDenseCodeNoOut}{117}
+\newcommand{\oQwenDenseCodeTimeLimit}{128}
+\newcommand{\oQwenDenseCodeValid}{180}
+\newcommand{\oQwenDenseDiff}{+0.192}
+\newcommand{\oQwenDenseDiffCI}{[+0.136, +0.247]}
+\newcommand{\oQwenDenseHolm}{1.5\times10^{-15}}
+\newcommand{\oQwenDenseSkills}{0.671}
+\newcommand{\oQwenDenseSkillsMin}{22.0}
+\newcommand{\oQwenDenseSkillsModel}{92}
+\newcommand{\oQwenDenseSkillsNoOut}{74}
+\newcommand{\oQwenDenseSkillsTimeLimit}{118}
+\newcommand{\oQwenDenseSkillsValid}{224}
+\newcommand{\oQwenDenseWL}{191/65}
+\newcommand{\oQwenMoECode}{0.551}
+\newcommand{\oQwenMoECodeMin}{6.4}
+\newcommand{\oQwenMoECodeModel}{60}
+\newcommand{\oQwenMoECodeNoOut}{5}
+\newcommand{\oQwenMoECodeTimeLimit}{0}
+\newcommand{\oQwenMoECodeValid}{292}
+\newcommand{\oQwenMoEDiff}{+0.278}
+\newcommand{\oQwenMoEDiffCI}{[+0.247, +0.309]}
+\newcommand{\oQwenMoEHolm}{3.2\times10^{-46}}
+\newcommand{\oQwenMoESkills}{0.829}
+\newcommand{\oQwenMoESkillsMin}{4.2}
+\newcommand{\oQwenMoESkillsModel}{40}
+\newcommand{\oQwenMoESkillsNoOut}{0}
+\newcommand{\oQwenMoESkillsTimeLimit}{2}
+\newcommand{\oQwenMoESkillsValid}{299}
+\newcommand{\oQwenMoEWL}{265/32}
+\newcommand{\oReplayFailed}{1}
+\newcommand{\oRhoHi}{+0.08}
+\newcommand{\oRhoLo}{\textminus{}0.12}
+\newcommand{\oSkillsHi}{0.841}
+\newcommand{\oSkillsLo}{0.671}
+\newcommand{\oSrvCode}{55}
+\newcommand{\oSrvDiff}{+0.516}
+\newcommand{\oSrvDiffCI}{[+0.462, +0.569]}
+\newcommand{\oSrvKept}{164}
+\newcommand{\oSrvSkills}{100}
+\newcommand{\oTimeLimit}{776}
+\newcommand{\oTimeLimitGQ}{660}
 \newcommand{\rFirstOpusCode}{\textminus{}1.9}
 \newcommand{\rFirstOpusCodeCI}{[\textminus{}4.3, \textminus{}0.0]}
 \newcommand{\rFirstOpusCodeFaster}{9}

@@ -105,7 +105,19 @@ def heldout():
         put('hRejudgeMinLo', f(min(r['pairs'][k]['ci95'][0] for r in (prj, srj) for k in r['pairs']), 4, True))
     else:
         pending('hRejudge', 'independent rejudge (running)')
-    pending('hSurface', 'surface agreement (running)')
+    # Surface agreement (diagnostic, secondary): gated F-score at tau = 0.5% of part size against the
+    # fused occupied boundary (bench/detail_scores.py fscore_half), mean over 300 parts; seed means for v2/v3/trim.
+    det = load('heldout', 'h2_detail.json')
+    if det:
+        fm = {a: st.mean(r['fscore_half'] for r in v.values()) for a, v in det.items()}
+        put('hSurfDZero', f(fm['h2s0_d0'], 2))
+        put('hSurfDX', f(fm['h2s0_dx'], 2))
+        for k, w in (('v2', 'VTwo'), ('v3', 'VThree'), ('v3trim', 'Trim')):
+            put(f'hSurf{w}', f(st.mean(fm[f'h2s{s}_{k}'] for s in range(3)), 2))
+        put('hSurfWinding', str(sum(r.get('boundary') == 'winding' for v in det.values() for r in v.values())))
+        put('hSurfBuilt', f'{sum("boundary" in r for v in det.values() for r in v.values()):,}'.replace(',', '{,}'))
+    else:
+        pending('hSurfDZero', 'surface agreement (running)')
     tc = [load('heldout', f'h2s{s}_v3_trim_common.json') for s in range(3)]
     if all(tc):
         put('hTrimCommon', f(st.mean(st.mean(t[p].get('iou_cad_gated', 0.0) for t in tc) for p in tc[0]), 3))
@@ -412,7 +424,205 @@ def reruns():
         put(f'rFirst{kw}P', f"{x['p']:.2f}")
 
 
+OS_MODELS = [('devstral2-24b', 'Devstral'), ('gemma4-31b', 'Gemma'), ('gptoss-120b', 'GptBig'),
+             ('gptoss-20b', 'GptSmall'), ('qwen36-35b-a3b', 'QwenMoE'), ('qwen38-27b', 'QwenDense')]
+
+
+def sci(p):
+    m, e = f'{p:.1e}'.split('e')
+    return f'{m}\\times10^{{{int(e)}}}'
+
+
+def opensource():
+    """Open-weight agents on the 300 held-out parts (review-stage/OPENSOURCE300_PROTOCOL.md)."""
+    prim, pre, summ = load('os300', 'os300_primary.json'), load('os300', 'os300_primary_pre_recovery.json'), \
+        load('os300', 'os300_summary.json')
+    if not (prim and pre and summ):
+        pending('oPrim', 'open-weight study')
+        return
+    T = {'code': 'Code', 'skills': 'Skills'}
+    for m, w in OS_MODELS:
+        r = prim['models'][m]
+        put(f'o{w}Diff', f(r['diff'], 3, True))
+        put(f'o{w}DiffCI', ci(*r['ci95']))
+        put(f'o{w}WL', f"{r['wins']}/{r['losses']}")
+        put(f'o{w}Holm', sci(r['sign_p_holm']))
+        put(f'oPre{w}Diff', f(pre['models'][m]['diff'], 3, True))
+        for ts, tw in T.items():
+            c, s = prim['cells'][f'{m}/{ts}'], summ['cells'][f'{m}/{ts}']
+            put(f'o{w}{tw}', f(c['mean']))
+            put(f'o{w}{tw}Valid', str(c['valid']))
+            put(f'o{w}{tw}NoOut', str(s['no_output']))
+            put(f'o{w}{tw}Min', f(s['mean_min'], 1))
+            put(f'o{w}{tw}Model', f'{100 * s["model_share"]:.0f}')
+            put(f'o{w}{tw}TimeLimit', str(s['stops'].get('time limit', 0)))
+    ms = prim['models'].values()
+    put('oDiffLo', f(min(r['diff'] for r in ms), 3, True))
+    put('oDiffHi', f(max(r['diff'] for r in ms), 3, True))
+    put('oHolmMax', sci(max(r['sign_p_holm'] for r in ms)))
+    other = [m for m, _ in OS_MODELS if m not in ('gemma4-31b', 'qwen38-27b')]
+    put('oPreOtherMax', f(max(abs(pre['models'][m]['diff'] - prim['models'][m]['diff'])
+                              for m in other if m not in ('devstral2-24b', 'gptoss-20b')), 3))
+    put('oOtherMinLo', f(min(summ['cells'][f'{m}/{t}']['mean_min'] for m in other for t in T), 1))
+    put('oOtherMinHi', f(max(summ['cells'][f'{m}/{t}']['mean_min'] for m in other for t in T), 1))
+    put('oModelShareLo', f'{100 * min(summ["cells"][f"{m}/{t}"]["model_share"] for m in ("gemma4-31b", "qwen38-27b") for t in T):.0f}')
+    put('oModelShareHi', f'{100 * max(summ["cells"][f"{m}/{t}"]["model_share"] for m in ("gemma4-31b", "qwen38-27b") for t in T):.0f}')
+    put('oBothLo', f(min(r['both_valid_diff'] for r in ms), 3, True))
+    put('oBothHi', f(max(r['both_valid_diff'] for r in ms), 3, True))
+    put('oSkillsLo', f(min(r['skills'] for r in ms)))
+    put('oSkillsHi', f(max(r['skills'] for r in ms)))
+    put('oCodeLo', f(min(r['code'] for r in ms)))
+    put('oCodeHi', f(max(r['code'] for r in ms)))
+    put('oEpisodes', f"{summ['episodes']:,}".replace(',', '{,}'))
+    put('oTimeLimit', str(summ['time_limit_total']))
+    put('oTimeLimitGQ', str(sum(summ['cells'][f'{m}/{t}']['stops'].get('time limit', 0)
+                                for m in ('gemma4-31b', 'qwen38-27b') for t in T)))
+    put('oRhoLo', f(summ['spearman_range'][0], 2, True))
+    put('oRhoHi', f(summ['spearman_range'][1], 2, True))
+    put('oNoOutCode', str(sum(summ['cells'][f'{m}/code']['no_output'] for m, _ in OS_MODELS)))
+    put('oNoOutSkills', str(sum(summ['cells'][f'{m}/skills']['no_output'] for m, _ in OS_MODELS)))
+    put('oReplayFailed', str(sum(c['replay_failed'] for c in prim['cells'].values())))
+    g = summ['gptoss20b_server_error']
+    put('oSrvCode', str(g['episodes']['code']))
+    put('oSrvSkills', str(g['episodes']['skills']))
+    put('oSrvKept', str(g['parts_kept']))
+    put('oSrvDiff', f(g['diff_kept'], 3, True))
+    put('oSrvDiffCI', ci(*g['ci95_kept']))
+
+
+def released():
+    """Released-CADFit arms (HELDOUT_PROTOCOL amendment 2026-11-17): bench/analysis/released_contrasts.py."""
+    d = load('heldout', 'released', 'released_contrasts.json')
+    if not d:
+        pending('hRel', 'released arms')
+        return
+    for arm, w in (('rel', 'Rel'), ('relx', 'RelX')):
+        a = d['arms'][arm]
+        put(f'h{w}', f(a['mean_gated']))
+        for k, kw in (('valid', 'Valid'), ('built-invalid', 'BuiltInvalid'), ('missing', 'Missing'),
+                      ('build error', 'BuildError'), ('resource', 'Resource'), ('setup', 'Setup')):
+            put(f'h{w}{kw}', str(a['classes'].get(k, 0)))
+    for k, w in (('relx-rel', 'RelXvsRel'), ('rel-d0', 'RelvsDZero'), ('relx-d0', 'RelXvsDZero'),
+                 ('dx-relx', 'DXvsRelX')):
+        c = d['contrasts'][k]
+        put(f'h{w}', f(c['diff'], 3, True))
+        put(f'h{w}CI', ci(*c['ci95'], 3))
+        put(f'h{w}WL', f"{c['wins']}/{c['losses']}")
+        put(f'h{w}P', f"${pval(c['sign_p'])}$")
+
+
+def released_causes():
+    """Why released and d0 deliveries fail. Missing rel deliveries: results/heldout/released/
+    rel_missing_causes.json (classified from the run logs). Built-invalid deliveries: the BRepCheck
+    statuses of each invalid solid (diag/diag_<arm>.jsonl, scratch diag_invalid.py replaying the
+    delivered program), one cause per part in the order below."""
+    m = load('heldout', 'released', 'rel_missing_causes.json')
+    sc = load('heldout', 'released', 'h2_scores_d0_dx.json')
+    if m and sc:
+        cls = [v['class'] for v in m['parts'].values()]
+        for k, w in (('step timeout', 'Timeout'), ('crash', 'Crash'), ('no valid operations', 'NoOps')):
+            put(f'hRelMiss{w}', str(cls.count(k)))
+        d0 = {p[:8]: r for p, r in sc['h2s0_d0'].items()}
+        put('hRelMissDZeroValid', str(sum(bool(d0.get(p, {}).get('cad_valid')) for p in m['parts'])))
+    else:
+        pending('hRelMissTimeout', 'released missing causes')
+
+    def cause(r):
+        c = r.get('checks', {})
+        if any('SelfIntersectingWire' in k for k in c):
+            return 'Self'
+        if any('BadOrientationOfSubshape' in k for k in c):
+            return 'Rev'
+        if any(k.startswith('face:') and ('Imbrication' in k or 'IntersectingWires' in k) for k in c):
+            return 'Nest'
+        if any('ImbricationOfShells' in k or 'NotConnected' in k for k in c):
+            return 'Shell'
+        return 'Other'
+    for arm, w in (('rel', 'Rel'), ('d0', 'DZero')):
+        path = os.path.join(ROOT, 'results', 'heldout', 'released', 'diag', f'diag_{arm}.jsonl')
+        rs = [json.loads(x) for x in open(path)] if os.path.exists(path) else []
+        if len(rs) != (18 if arm == 'rel' else 23) or any('error' in r for r in rs):
+            for k in ('N', 'Self', 'Rev', 'Nest', 'Shell', 'Other', 'OneSolid'):
+                pending(f'hInv{w}{k}', f'invalid-solid diagnosis {arm}')
+            continue
+        cs = [cause(r) for r in rs]
+        put(f'hInv{w}N', str(len(rs)))
+        for k in ('Self', 'Rev', 'Nest', 'Shell', 'Other'):
+            put(f'hInv{w}{k}', str(cs.count(k)))
+        put(f'hInv{w}OneSolid', str(sum(r['n_invalid_solids'] == 1 for r in rs)))
+    sc = load('heldout', 'released', 'h2_scores_d0_dx.json')
+    rel = load('heldout', 'released', 'h2_scores_h2s0_rel.json')
+    if sc and rel:
+        bi = lambda d: {p for p, r in d.items() if r and r.get('cad_built') and not r.get('cad_valid')}
+        put('hInvOverlap', str(len(bi(rel['h2s0_rel']) & bi(sc['h2s0_d0']))))
+
+
+def confirm():
+    """Clean confirmation replay (HELDOUT_PROTOCOL amendment 2026-12-05): bench/analysis/confirm_agreement.py."""
+    d = load('heldout', 'confirm', 'confirm_agreement.json')
+    if not d or not d.get('complete'):
+        for k in ('cDZeroAgree', 'cDXAgree', 'cOSAgree', 'cOSN', 'cDZeroMoved', 'cOSMoved', 'cDX', 'cDXvsDZero',
+                  'cDXvsDZeroCI', 'cDXvsDZeroWL', 'cDevstral', 'cGptSmall', 'cPreflights', 'cJudged', 'cN',
+                  'cDXSetupValid', 'cDZeroResource'):
+            pending(k, 'confirmation replay')
+        return
+    A = d['arms']
+    put('cDZeroAgree', str(A['h2s0_d0']['class_agree_recovered']))
+    put('cDXAgree', str(A['h2s0_dx']['class_agree_recovered']))
+    os_cells = [k for k in A if '/' in k]
+    put('cOSAgree', f"{sum(A[k]['class_agree_recovered'] for k in os_cells):,}".replace(',', '{,}'))
+    put('cOSN', f"{sum(A[k]['n'] for k in os_cells):,}".replace(',', '{,}'))
+    put('cDZeroMoved', str(A['h2s0_d0']['gated_diff_recovered']))
+    put('cOSMoved', str(sum(A[k]['gated_diff_recovered'] for k in os_cells)))
+    put('cDX', f(A['h2s0_dx']['mean_gated']))
+    put('cDXSetupValid', str(sum(v[0] == 'setup' and v[1] == 'valid'
+                                 for v in A['h2s0_dx']['disagree_recovered'].values())))
+    put('cDZeroResource', str(A['h2s0_d0']['classes'].get('resource', 0)))
+    put('cN', f"{sum(a['n'] for a in A.values()):,}".replace(',', '{,}'))
+    put('cJudged', str(sum(a['judged'] for a in A.values())))
+    c = d['contrasts']['dx-d0']
+    put('cDXvsDZero', f(c['diff'], 3, True))
+    put('cDXvsDZeroCI', ci(*c['ci95'], 3))
+    put('cDXvsDZeroWL', f"{c['wins']}/{c['losses']}")
+    put('cDevstral', f(d['contrasts']['devstral']['diff'], 3, True))
+    put('cGptSmall', f(d['contrasts']['gptoss20b']['diff'], 3, True))
+    pf = [json.loads(x) for g in ('h2', 'os')
+          for p in sorted(os.listdir(os.path.join(ROOT, 'results', 'heldout', 'confirm', g)))
+          if p.startswith('preflight') for x in open(os.path.join(ROOT, 'results', 'heldout', 'confirm', g, p))]
+    put('cPreflights', f"{sum(x['ok'] for x in pf)} of {len(pf)}")
+
+
+def cohort_sensitivity():
+    """Review round 6 sensitivity analyses (not preregistered): bench/analysis/cohort_sensitivity.py."""
+    d = load('heldout', 'cohort_sensitivity.json')
+    if not d:
+        for k in ('kOverlapParts', 'kOverlapDocs', 'kFreshTwoDocs', 'kDXNoDev', 'kDXNoDevCI', 'kDXDocCI',
+                  'kOSNoDevLo', 'kOSNoDevHi', 'kOSDocLo', 'kVTwoConf', 'kVTwoConfCI', 'kVTwoConfWL', 'kVTwoConfP'):
+            pending(k, 'cohort sensitivity')
+        return
+    C = d['contrasts']
+    put('kOverlapParts', str(d['fresh2_shared_with_dev_parts']))
+    put('kOverlapDocs', str(d['fresh2_shared_with_dev_docs']))
+    put('kFreshTwoDocs', str(d['fresh2_docs']))
+    put('kDXNoDev', f(C['dx-d0/no_dev_doc']['diff'], 3, True))
+    put('kDXNoDevCI', ci(*C['dx-d0/no_dev_doc']['ci95'], 3))
+    put('kDXDocCI', ci(*C['dx-d0/all']['ci95_doc_cluster'], 3))
+    nd = [C[k]['diff'] for k in C if k.endswith('/no_dev_doc') and not k.startswith('dx')]
+    put('kOSNoDevLo', f(min(nd), 3, True))
+    put('kOSNoDevHi', f(max(nd), 3, True))
+    put('kOSDocLo', f(min(C[k]['ci95_doc_cluster'][0] for k in C if k.endswith('/all') and not k.startswith('dx')), 3, True))
+    v = C['v2-dx/confirmed_dx']
+    put('kVTwoConf', f(v['diff'], 3, True))
+    put('kVTwoConfCI', ci(*v['ci95'], 3))
+    put('kVTwoConfWL', f"{v['wins']}/{v['losses']}")
+    put('kVTwoConfP', f"${pval(v['sign_p'])}$")
+
+
 def main():
+    released()
+    released_causes()
+    confirm()
+    cohort_sensitivity()
     reruns()
     equivalence()
     heldout()
@@ -422,6 +632,7 @@ def main():
     trim_decomposition()
     closed()
     tools()
+    opensource()
     lines = ['% Generated by bench/paper_numbers.py from results/ -- do not edit by hand.',
              '\\providecommand{\\pending}[1]{\\textcolor{red}{[pending: #1]}}']
     lines += [f'\\newcommand{{\\{k}}}{{{v}}}' for k, v in sorted(macros.items())]

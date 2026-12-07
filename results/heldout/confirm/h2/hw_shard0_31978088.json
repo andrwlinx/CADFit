@@ -1,0 +1,14 @@
+{
+ "host": "node2314",
+ "slurm_job": "31978088",
+ "cpu": "AMD EPYC 7543 32-Core Processor",
+ "nproc": 64,
+ "mem": "MemTotal:       527291896 kB",
+ "kernel": "4.18.0-553.147.1.el8_10.x86_64",
+ "python": "3.10.12",
+ "workers": 8,
+ "src": "/orcd/pool/007/a_lin/cadfit/bench/runs/h2_src_c3",
+ "shard": 0,
+ "nshards": 4,
+ "started": "2026-12-06T17:26:39"
+}

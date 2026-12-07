@@ -1,0 +1,191 @@
+{
+ "cells": {
+  "devstral2-24b/code": {
+   "mean_min": 8.916483333333334,
+   "median_min": 5.980833333333334,
+   "model_share": 0.38678116123259854,
+   "calls": 38.47,
+   "stops": {
+    "time limit": 21,
+    "call limit": 270,
+    "finished": 9
+   },
+   "no_output": 14,
+   "spearman_min_faces": -0.10152000035883074
+  },
+  "devstral2-24b/skills": {
+   "mean_min": 6.6504,
+   "median_min": 3.364166666666667,
+   "model_share": 0.18177102129195236,
+   "calls": 35.303333333333335,
+   "stops": {
+    "call limit": 214,
+    "finished": 69,
+    "server error": 4,
+    "time limit": 13
+   },
+   "no_output": 2,
+   "spearman_min_faces": -0.057854653064562174
+  },
+  "gemma4-31b/code": {
+   "mean_min": 29.28342222222222,
+   "median_min": 30.0,
+   "model_share": 0.664655352971799,
+   "calls": 22.496666666666666,
+   "stops": {
+    "time limit": 266,
+    "call limit": 10,
+    "finished": 24
+   },
+   "no_output": 95,
+   "spearman_min_faces": 0.045023739039882556
+  },
+  "gemma4-31b/skills": {
+   "mean_min": 22.09447777777778,
+   "median_min": 29.755000000000003,
+   "model_share": 0.598003623831596,
+   "calls": 26.426666666666666,
+   "stops": {
+    "time limit": 148,
+    "finished": 108,
+    "call limit": 44
+   },
+   "no_output": 1,
+   "spearman_min_faces": -0.1234663153629062
+  },
+  "gptoss-120b/code": {
+   "mean_min": 11.926394444444444,
+   "median_min": 9.365,
+   "model_share": 0.5044665170762701,
+   "calls": 38.61333333333334,
+   "stops": {
+    "call limit": 263,
+    "no tool call": 4,
+    "time limit": 23,
+    "finished": 9,
+    "server error": 1
+   },
+   "no_output": 1,
+   "spearman_min_faces": -0.06094716925821923
+  },
+  "gptoss-120b/skills": {
+   "mean_min": 8.607866666666666,
+   "median_min": 6.4,
+   "model_share": 0.4121940137445334,
+   "calls": 36.16,
+   "stops": {
+    "call limit": 227,
+    "finished": 58,
+    "time limit": 6,
+    "no tool call": 9
+   },
+   "no_output": 0,
+   "spearman_min_faces": -0.006374690226453192
+  },
+  "gptoss-20b/code": {
+   "mean_min": 11.477088888888888,
+   "median_min": 8.174166666666666,
+   "model_share": 0.2668378934650482,
+   "calls": 24.46,
+   "stops": {
+    "finished": 146,
+    "no tool call": 24,
+    "server error": 55,
+    "time limit": 29,
+    "call limit": 46
+   },
+   "no_output": 125,
+   "spearman_min_faces": -0.03370165134739112
+  },
+  "gptoss-20b/skills": {
+   "mean_min": 10.05175,
+   "median_min": 6.2266666666666675,
+   "model_share": 0.2537750474627138,
+   "calls": 23.363333333333333,
+   "stops": {
+    "finished": 123,
+    "call limit": 31,
+    "server error": 100,
+    "time limit": 22,
+    "no tool call": 24
+   },
+   "no_output": 27,
+   "spearman_min_faces": -0.010185173571008977
+  },
+  "qwen36-35b-a3b/code": {
+   "mean_min": 6.399866666666667,
+   "median_min": 5.45,
+   "model_share": 0.6007000145836371,
+   "calls": 40,
+   "stops": {
+    "call limit": 300
+   },
+   "no_output": 5,
+   "spearman_min_faces": 0.020911489192309927
+  },
+  "qwen36-35b-a3b/skills": {
+   "mean_min": 4.188127777777778,
+   "median_min": 2.6125,
+   "model_share": 0.40245508799344176,
+   "calls": 37.13666666666666,
+   "stops": {
+    "call limit": 253,
+    "finished": 45,
+    "time limit": 2
+   },
+   "no_output": 0,
+   "spearman_min_faces": 0.08296584656146494
+  },
+  "qwen38-27b/code": {
+   "mean_min": 23.62225,
+   "median_min": 27.21333333333333,
+   "model_share": 0.948909279269427,
+   "calls": 19.286666666666665,
+   "stops": {
+    "no tool call": 126,
+    "time limit": 128,
+    "call limit": 15,
+    "finished": 31
+   },
+   "no_output": 117,
+   "spearman_min_faces": 0.07763036949507934
+  },
+  "qwen38-27b/skills": {
+   "mean_min": 22.04811111111111,
+   "median_min": 25.110833333333336,
+   "model_share": 0.9188892472522212,
+   "calls": 21.98,
+   "stops": {
+    "no tool call": 78,
+    "call limit": 22,
+    "finished": 82,
+    "time limit": 118
+   },
+   "no_output": 74,
+   "spearman_min_faces": -0.07603330664322143
+  }
+ },
+ "models": {},
+ "gptoss20b_server_error": {
+  "episodes": {
+   "code": 55,
+   "skills": 100
+  },
+  "parts_either": 136,
+  "parts_kept": 164,
+  "diff_kept": 0.5155509191239263,
+  "ci95_kept": [
+   0.4623345859652399,
+   0.5693560741340747
+  ],
+  "wins": 155,
+  "losses": 6,
+  "sign_p_kept": 1.5660589055377066e-38
+ },
+ "spearman_range": [
+  -0.1234663153629062,
+  0.08296584656146494
+ ],
+ "time_limit_total": 776,
+ "episodes": 3600
+}

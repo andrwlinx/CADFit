@@ -1,0 +1,14 @@
+{
+ "host": "node4802",
+ "slurm_job": "31978095",
+ "cpu": "INTEL(R) XEON(R) PLATINUM 8580",
+ "nproc": 240,
+ "mem": "MemTotal:       2112714752 kB",
+ "kernel": "4.18.0-553.147.1.el8_10.x86_64",
+ "python": "3.10.12",
+ "workers": 8,
+ "src": "/orcd/pool/007/a_lin/cadfit/bench/runs/tv_v3_src_p",
+ "shard": 3,
+ "nshards": 4,
+ "started": "2026-12-06T17:28:44"
+}
