@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 
+import numpy as np
 import trimesh
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -202,6 +203,42 @@ def chamfer(gt_path, recon_path, n=20000, seed=0):
     return float(0.5 * (cKDTree(b).query(a)[0].mean() + cKDTree(a).query(b)[0].mean()))
 
 
+HD_SAMPLES = 50_000
+
+
+def hausdorff_in(gt_path, recon_path, n=HD_SAMPLES, seed=0):
+    """One-sided Hausdorff distance input -> reconstruction, normalized [-1,1] frame.
+
+    For n points sampled on the input surface, the exact distance to the nearest point
+    of the reconstruction's surface; 'hd_in' is the largest. A hole, thin wall or lattice
+    bar the reconstruction misses leaves input points far from it, so this catches lost
+    detail that IoU (dominated by bulk volume) does not. Sampled, so a slight
+    underestimate of the true sup. 'hd_in_p99' is the 99th percentile (robust to stray
+    specks in soup inputs); 'hd_in_at' is the input point that attains the max (where
+    the missed detail is)."""
+    gt = iou.normalize_mesh(trimesh.load(gt_path, force='mesh'))
+    rc = trimesh.load(recon_path, force='mesh')
+    pts, _ = trimesh.sample.sample_surface(gt, n, seed=seed)
+    d = trimesh.proximity.closest_point(rc, pts)[1]
+    i = int(np.argmax(d))
+    return {'hd_in': float(d[i]), 'hd_in_p99': float(np.percentile(d, 99)),
+            'hd_in_at': [round(float(x), 4) for x in pts[i]]}
+
+
+def _add_hausdorff(r, gt, recon, cad):
+    """Fill the one-sided Hausdorff fields (mesh and, with --cad, the rebuilt CAD)."""
+    if 'hd_in' not in r:
+        r.update(hausdorff_in(gt, recon))
+    if cad and 'hd_in_cad' not in r:
+        stl = os.path.splitext(recon)[0] + '_cad.stl'
+        if r.get('cad_built') and os.path.exists(stl):
+            h = hausdorff_in(gt, stl)
+            r.update(hd_in_cad=h['hd_in'], hd_in_cad_p99=h['hd_in_p99'], hd_in_cad_at=h['hd_in_at'])
+        else:
+            r.update(hd_in_cad=None, hd_in_cad_p99=None, hd_in_cad_at=None)
+    return r
+
+
 def _ends(text, n=200):
     """Both ends of a long stderr: the cause (e.g. 'ns_sandbox: could not make read-only') is at
     the start, the traceback tail at the end; keeping only the tail hid sandbox failures."""
@@ -272,7 +309,11 @@ def _score_one(job):
     # the reconstruction is not newer than the cache.
     cache = f'{os.path.splitext(recon)[0]}_score_{judge_name}{"_cad" if cad else ""}.json'
     if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(recon):
-        return name, part, json.load(open(cache))
+        r = json.load(open(cache))
+        if 'hd_in' not in r or (cad and 'hd_in_cad' not in r):
+            # Cache from before the Hausdorff metric: add it without re-judging IoU.
+            json.dump(_add_hausdorff(r, gt, recon, cad), open(cache, 'w'))
+        return name, part, r
     r = _score_part(gt, recon, cad)
     json.dump(r, open(cache, 'w'))
     return name, part, r
@@ -297,7 +338,7 @@ def _score_part(gt, recon, cad):
             r['iou_cad'] = 0.0
         # Primary metric (ledger A-050): executed CAD IoU, 0 unless built and OCC-valid.
         r['iou_cad_gated'] = r['iou_cad'] if rec['valid'] else 0.0
-    return r
+    return _add_hausdorff(r, gt, recon, cad)
 
 
 def _init_worker():
@@ -337,7 +378,7 @@ def score_runs(run_dirs, stl_dir, jobs=1, cad=False):
                 # Every part of the cohort is in the denominator: a part that
                 # crashed (folder, no model) or never started (no folder, e.g. a
                 # job cut short) scores 0, and the record says which.
-                res[part] = {'iou': 0.0, 'cd': None, 'valid': False,
+                res[part] = {'iou': 0.0, 'cd': None, 'hd_in': None, 'valid': False,
                              'status': 'no_model' if os.path.isdir(os.path.join(run, part)) else 'not_run'}
                 if cad:
                     res[part].update(iou_cad=0.0, iou_cad_gated=0.0, cad_built=False, cad_valid=False)
@@ -348,7 +389,7 @@ def score_runs(run_dirs, stl_dir, jobs=1, cad=False):
 
     def done(name, part, r):
         out[name][part] = r
-        print(f"{name:<22} {part[:40]:<40} iou={r['iou']:.4f} cd={r['cd']:.4f}"
+        print(f"{name:<22} {part[:40]:<40} iou={r['iou']:.4f} cd={r['cd']:.4f} hd_in={r.get('hd_in', float('nan')):.4f}"
               + (f" iou_cad={r['iou_cad']:.4f} cad_valid={r['cad_valid']}" if 'iou_cad' in r else ''), flush=True)
     if jobs > 1 and len(todo) > 1:
         import multiprocessing as mp
@@ -383,7 +424,9 @@ def score_runs(run_dirs, stl_dir, jobs=1, cad=False):
         cds = [res[p]['cd'] for p in common if res[p]['cd'] is not None]
         inval = sum(not res[p]['valid'] for p in common)
         if ious:
-            line = f'{name:<22} mean IoU {sum(ious) / len(ious):.4f}  mean CD {sum(cds) / max(len(cds), 1):.4f}  invalid {inval}'
+            hds = sorted(res[p]['hd_in'] for p in common if res[p].get('hd_in') is not None)
+            line = (f'{name:<22} mean IoU {sum(ious) / len(ious):.4f}  mean CD {sum(cds) / max(len(cds), 1):.4f}'
+                    f'  median HD_in {hds[len(hds) // 2] if hds else float("nan"):.4f}  invalid {inval}')
             if cad:
                 ic = [res[p].get('iou_cad', 0.0) for p in common]
                 bad = sum(not res[p].get('cad_valid', False) for p in common)

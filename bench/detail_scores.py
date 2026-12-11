@@ -13,6 +13,8 @@ with the input mesh in the normalized frame (largest extent spans [-1, 1], so
   cad_within_half             share of the CAD surface within 0.01 of the input (no extra material)
   fscore_half                 harmonic mean of within_half and cad_within_half
   chamfer                     mean of the two one-sided mean distances
+  hausdorff_in(_p99)          max (99th pct) distance from the input surface to the CAD:
+                              one-sided Hausdorff, large when any detail is missed
   sweep                       {tau: {recall, precision, fscore}} for tau in TAUS
                               (both directions use the boundary of the volume the
                                CAD occupies: the program's solids fused with OCC,
@@ -123,7 +125,10 @@ def detail(gt_path, cad_path, seed=0, n_cad=None, exact=True, boundary_path=None
         sweep[str(tau)] = {'recall': r, 'precision': p, 'fscore': 2 * r * p / (r + p) if r + p else 0.0}
     return {'within_half': wh, 'within_1pct': float((d_gc <= ONE).mean()), 'cad_within_half': ch,
             'fscore_half': 2 * wh * ch / (wh + ch) if wh + ch else 0.0,
-            'chamfer': float((d_gc.mean() + d_cg.mean()) / 2), 'sweep': sweep}
+            'chamfer': float((d_gc.mean() + d_cg.mean()) / 2),
+            # One-sided Hausdorff input -> CAD: the input point farthest from the CAD (missed detail).
+            'hausdorff_in': float(d_gc.max()), 'hausdorff_in_p99': float(np.percentile(d_gc, 99)),
+            'sweep': sweep}
 
 
 def _zero(status, **extra):
