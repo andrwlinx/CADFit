@@ -1,0 +1,470 @@
+{
+  "a0kcov_v3covdr": {
+    "00000210": {
+      "iou": 0.0,
+      "cd": null,
+      "hd_in": null,
+      "valid": false,
+      "status": "not_run",
+      "iou_cad": 0.0,
+      "iou_cad_gated": 0.0,
+      "cad_built": false,
+      "cad_valid": false
+    },
+    "00000433": {
+      "iou": 0.949827724548072,
+      "method": "gwn-mc-soup",
+      "union_samples": 21187,
+      "points": 100000,
+      "se": 0.001499752472896642,
+      "cd": 0.010279178090672705,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.949827724548072,
+      "cad_judge": {
+        "method": "gwn-mc-soup",
+        "union_samples": 21187,
+        "points": 100000,
+        "se": 0.001499752472896642
+      },
+      "iou_cad_gated": 0.949827724548072,
+      "hd_in": 0.10267269408764539,
+      "hd_in_p99": 0.03855636560555786,
+      "hd_in_at": [
+        0.0217,
+        0.0755,
+        -0.1717
+      ],
+      "hd_in_cad": 0.10267269408764539,
+      "hd_in_cad_p99": 0.03855636560555786,
+      "hd_in_cad_at": [
+        0.0217,
+        0.0755,
+        -0.1717
+      ]
+    },
+    "00000607": {
+      "iou": 0.9942212959454338,
+      "method": "gwn-mc-soup",
+      "union_samples": 10556,
+      "points": 300000,
+      "se": 0.0007377463451368492,
+      "cd": 0.015544969362692111,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.9942212959454338,
+      "cad_judge": {
+        "method": "gwn-mc-soup",
+        "union_samples": 10556,
+        "points": 300000,
+        "se": 0.0007377463451368492
+      },
+      "iou_cad_gated": 0.9942212959454338,
+      "hd_in": 0.6723764660261935,
+      "hd_in_p99": 0.43410109206460573,
+      "hd_in_at": [
+        -0.9129,
+        -0.3453,
+        -0.5152
+      ],
+      "hd_in_cad": 0.6723764660261935,
+      "hd_in_cad_p99": 0.43410109206460573,
+      "hd_in_cad_at": [
+        -0.9129,
+        -0.3453,
+        -0.5152
+      ]
+    },
+    "00000756": {
+      "iou": 0.9851456243989559,
+      "method": "gwn-mc-soup",
+      "union_samples": 58232,
+      "points": 100000,
+      "se": 0.0005012986830909199,
+      "cd": 0.012356551617578055,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.9851456243989559,
+      "cad_judge": {
+        "method": "gwn-mc-soup",
+        "union_samples": 58232,
+        "points": 100000,
+        "se": 0.0005012986830909199
+      },
+      "iou_cad_gated": 0.9851456243989559,
+      "hd_in": 0.05550416793559263,
+      "hd_in_p99": 0.03604907059963157,
+      "hd_in_at": [
+        0.0124,
+        0.5557,
+        -0.2604
+      ],
+      "hd_in_cad": 0.05550416793559263,
+      "hd_in_cad_p99": 0.03604907059963157,
+      "hd_in_cad_at": [
+        0.0124,
+        0.5557,
+        -0.2604
+      ]
+    },
+    "00001081": {
+      "iou": 0.0,
+      "cd": null,
+      "hd_in": null,
+      "valid": false,
+      "status": "not_run",
+      "iou_cad": 0.0,
+      "iou_cad_gated": 0.0,
+      "cad_built": false,
+      "cad_valid": false
+    },
+    "00001152": {
+      "iou": 0.8899807321772639,
+      "method": "gwn-mc-soup",
+      "union_samples": 15570,
+      "points": 100000,
+      "se": 0.0025077276652504814,
+      "cd": 0.016955109524778033,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.8899807321772639,
+      "cad_judge": {
+        "method": "gwn-mc-soup",
+        "union_samples": 15570,
+        "points": 100000,
+        "se": 0.0025077276652504814
+      },
+      "iou_cad_gated": 0.8899807321772639,
+      "hd_in": 0.11711990761199022,
+      "hd_in_p99": 0.07368699970311933,
+      "hd_in_at": [
+        0.6638,
+        -0.1139,
+        -0.1132
+      ],
+      "hd_in_cad": 0.11711990761199022,
+      "hd_in_cad_p99": 0.07368699970311933,
+      "hd_in_cad_at": [
+        0.6638,
+        -0.1139,
+        -0.1132
+      ]
+    },
+    "00001290": {
+      "iou": 0.6258423493044822,
+      "method": "gwn-mc-soup",
+      "union_samples": 16175,
+      "points": 100000,
+      "se": 0.0038048509111049188,
+      "cd": 0.03769451197735833,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.6258423493044822,
+      "cad_judge": {
+        "method": "gwn-mc-soup",
+        "union_samples": 16175,
+        "points": 100000,
+        "se": 0.0038048509111049188
+      },
+      "iou_cad_gated": 0.6258423493044822,
+      "hd_in": 0.44408922132242346,
+      "hd_in_p99": 0.36783883885172736,
+      "hd_in_at": [
+        0.4022,
+        -0.5194,
+        0.6738
+      ],
+      "hd_in_cad": 0.44408922132242346,
+      "hd_in_cad_p99": 0.36783883885172736,
+      "hd_in_cad_at": [
+        0.4022,
+        -0.5194,
+        0.6738
+      ]
+    },
+    "00001606": {
+      "iou": 0.766787543565069,
+      "method": "gwn-mc-soup",
+      "union_samples": 70871,
+      "points": 100000,
+      "se": 0.0015884703613543417,
+      "cd": 0.02408115202956594,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.766787543565069,
+      "cad_judge": {
+        "method": "gwn-mc-soup",
+        "union_samples": 70871,
+        "points": 100000,
+        "se": 0.0015884703613543417
+      },
+      "iou_cad_gated": 0.766787543565069,
+      "hd_in": 0.11046674939138305,
+      "hd_in_p99": 0.05787049828383864,
+      "hd_in_at": [
+        0.0459,
+        -0.7568,
+        0.1699
+      ],
+      "hd_in_cad": 0.11046674939138305,
+      "hd_in_cad_p99": 0.05787049828383864,
+      "hd_in_cad_at": [
+        0.0459,
+        -0.7568,
+        0.1699
+      ]
+    },
+    "00001669": {
+      "iou": 0.8559558628024462,
+      "method": "gwn-mc-soup",
+      "union_samples": 15044,
+      "points": 100000,
+      "se": 0.002862805325155236,
+      "cd": 0.010120987962126755,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.8559558628024462,
+      "cad_judge": {
+        "method": "gwn-mc-soup",
+        "union_samples": 15044,
+        "points": 100000,
+        "se": 0.002862805325155236
+      },
+      "iou_cad_gated": 0.8559558628024462,
+      "hd_in": 0.049492171050421675,
+      "hd_in_p99": 0.029112918806271627,
+      "hd_in_at": [
+        -0.1487,
+        -0.5582,
+        -0.0808
+      ],
+      "hd_in_cad": 0.049492171050421675,
+      "hd_in_cad_p99": 0.029112918806271627,
+      "hd_in_cad_at": [
+        -0.1487,
+        -0.5582,
+        -0.0808
+      ]
+    },
+    "00001774": {
+      "iou": 0.8595837709124465,
+      "method": "exact",
+      "cd": 0.01860433752780139,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.8595837709124465,
+      "cad_judge": {
+        "method": "exact"
+      },
+      "iou_cad_gated": 0.8595837709124465,
+      "hd_in": 0.11136111257577386,
+      "hd_in_p99": 0.05469004766538969,
+      "hd_in_at": [
+        -0.2214,
+        -0.541,
+        0.2676
+      ],
+      "hd_in_cad": 0.11136111257577386,
+      "hd_in_cad_p99": 0.05469004766538969,
+      "hd_in_cad_at": [
+        -0.2214,
+        -0.541,
+        0.2676
+      ]
+    },
+    "00001950": {
+      "iou": 0.07819100472127889,
+      "method": "gwn-mc",
+      "union_samples": 24146,
+      "se": 0.001727731572389622,
+      "cd": 0.04161086424045203,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": false,
+      "cad_error": null,
+      "iou_cad": 0.07819100472127889,
+      "cad_judge": {
+        "method": "gwn-mc",
+        "union_samples": 24146,
+        "se": 0.001727731572389622
+      },
+      "iou_cad_gated": 0.0,
+      "hd_in": 0.22178751261433552,
+      "hd_in_p99": 0.13116693952771444,
+      "hd_in_at": [
+        -0.2618,
+        -0.0966,
+        -0.278
+      ],
+      "hd_in_cad": 0.22178751261433552,
+      "hd_in_cad_p99": 0.13116693952771444,
+      "hd_in_cad_at": [
+        -0.2618,
+        -0.0966,
+        -0.278
+      ]
+    },
+    "00002046": {
+      "iou": 0.9130569419733339,
+      "method": "exact",
+      "cd": 0.021506432370877408,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.9130569419733339,
+      "cad_judge": {
+        "method": "exact"
+      },
+      "iou_cad_gated": 0.9130569419733339,
+      "hd_in": 0.1744972615596306,
+      "hd_in_p99": 0.14826539286650522,
+      "hd_in_at": [
+        -0.0315,
+        0.5087,
+        -0.2329
+      ],
+      "hd_in_cad": 0.1744972615596306,
+      "hd_in_cad_p99": 0.14826539286650522,
+      "hd_in_cad_at": [
+        -0.0315,
+        0.5087,
+        -0.2329
+      ]
+    },
+    "00002152": {
+      "iou": 0.41602634467618005,
+      "method": "gwn-mc-soup",
+      "union_samples": 1822,
+      "points": 1000000,
+      "se": 0.011547364048637475,
+      "cd": 0.00342490624174636,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.41602634467618005,
+      "cad_judge": {
+        "method": "gwn-mc-soup",
+        "union_samples": 1822,
+        "points": 1000000,
+        "se": 0.011547364048637475
+      },
+      "iou_cad_gated": 0.41602634467618005,
+      "hd_in": 0.02582382700771213,
+      "hd_in_p99": 0.02251946470254107,
+      "hd_in_at": [
+        -0.2287,
+        0.0335,
+        -0.9802
+      ],
+      "hd_in_cad": 0.02582382700771213,
+      "hd_in_cad_p99": 0.02251946470254107,
+      "hd_in_cad_at": [
+        -0.2287,
+        0.0335,
+        -0.9802
+      ]
+    },
+    "00002322": {
+      "iou": 0.9097057783452154,
+      "method": "exact",
+      "cd": 0.006655277940920987,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.9097057783452154,
+      "cad_judge": {
+        "method": "exact"
+      },
+      "iou_cad_gated": 0.9097057783452154,
+      "hd_in": 0.6429250340883376,
+      "hd_in_p99": 0.11389119993843239,
+      "hd_in_at": [
+        -0.6546,
+        0.3598,
+        -0.0066
+      ],
+      "hd_in_cad": 0.6429250340883376,
+      "hd_in_cad_p99": 0.11389119993843239,
+      "hd_in_cad_at": [
+        -0.6546,
+        0.3598,
+        -0.0066
+      ]
+    },
+    "00002359": {
+      "iou": 0.9289928088477023,
+      "method": "exact",
+      "cd": 0.016432033091355127,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.9289928088477023,
+      "cad_judge": {
+        "method": "exact"
+      },
+      "iou_cad_gated": 0.9289928088477023,
+      "hd_in": 0.056202277712848005,
+      "hd_in_p99": 0.02941413136089549,
+      "hd_in_at": [
+        -0.5302,
+        -0.3235,
+        -0.1431
+      ],
+      "hd_in_cad": 0.056202277712848005,
+      "hd_in_cad_p99": 0.02941413136089549,
+      "hd_in_cad_at": [
+        -0.5302,
+        -0.3235,
+        -0.1431
+      ]
+    },
+    "00002361": {
+      "iou": 0.9163773230596695,
+      "method": "exact",
+      "cd": 0.01690983645204703,
+      "valid": true,
+      "cad_built": true,
+      "cad_valid": true,
+      "cad_error": null,
+      "iou_cad": 0.9163773230596695,
+      "cad_judge": {
+        "method": "exact"
+      },
+      "iou_cad_gated": 0.9163773230596695,
+      "hd_in": 0.04970372166102035,
+      "hd_in_p99": 0.029225899545097873,
+      "hd_in_at": [
+        -0.7209,
+        -0.0382,
+        -0.8529
+      ],
+      "hd_in_cad": 0.04970372166102035,
+      "hd_in_cad_p99": 0.029225899545097873,
+      "hd_in_cad_at": [
+        -0.7209,
+        -0.0382,
+        -0.8529
+      ]
+    }
+  }
+}

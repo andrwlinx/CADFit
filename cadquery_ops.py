@@ -2483,6 +2483,138 @@ def _test_removal_worker(args):
         return idx, None, str(e)
 
 
+def _coverage_enabled() -> bool:
+    return os.environ.get("CADFIT_COVERAGE_GREEDY", "") not in ("", "0")
+
+
+def _surface_pts(mesh, n, seed=0):
+    rng_state = np.random.get_state()
+    np.random.seed(seed)
+    try:
+        pts, _ = trimesh.sample.sample_surface(mesh, n)
+    finally:
+        np.random.set_state(rng_state)
+    return np.asarray(pts)
+
+
+def coverage_pass(groups, pool, gt_mesh, output_folder, alpha, cur_iou,
+                  tau=0.03, slack=None, min_gain=0.05, max_tries=None, min_cover=20):
+    """Coverage-aware additions after the IoU greedy (CADFIT_COVERAGE_GREEDY=1).
+
+    The IoU greedy drops small features (pins, stubs, thin bars): each adds
+    almost no volume, so it fails the 1e-2 individual-IoU filter, loses to the
+    0.99 early stop, or is removed again by the backward pass (which tolerates
+    a 0.005 IoU loss). Ghadi's metric hd_in (max distance from the input surface
+    to the recon) is large exactly there. This pass samples the input surface,
+    finds the points farther than `tau` from the current model, ranks unused
+    candidates by how many of those points lie within `tau` of their surface,
+    and adds a candidate when the input-to-recon p99 drops by at least
+    `min_gain` (relative) and IoU stays within `slack` of the IoU this pass
+    started from. Frame: candidates are in the normalized frame (largest
+    extent spans [-1, 1]), so the input is normalized the same way.
+    """
+    import iou as _iou
+    from scipy.spatial import cKDTree
+    slack = float(os.environ.get("CADFIT_COVERAGE_SLACK") or 0.003) if slack is None else slack
+    max_tries = int(os.environ.get("CADFIT_COVERAGE_TRIES") or 25) if max_tries is None else max_tries
+    t0 = time.time()
+    gt_pts = _surface_pts(_iou.normalize_mesh(gt_mesh.copy()), 30000)
+
+    def _dist(suffix):
+        m = trimesh.load(f'{output_folder}/greedy_{suffix}.stl', force='mesh')
+        return cKDTree(_surface_pts(m, 200000, seed=1)).query(gt_pts, workers=-1)[0]
+
+    try:
+        iou0, _ = run_instruction_groups(groups, gt_mesh, output_folder, "cov_base", alpha)
+        d = _dist("cov_base")
+    except Exception as e:
+        print(f"  Coverage pass skipped: base build failed ({e})")
+        return groups, cur_iou
+    p99 = float(np.percentile(d, 99))
+    print(f"\nCoverage pass: IoU {iou0:.6f}, input->recon p99 {p99:.4f}, max {d.max():.4f}, "
+          f"{int((d > tau).sum())}/{len(d)} input points beyond {tau}")
+
+
+    # Precision of each candidate (share of its volume inside the input), from its
+    # stored individual IoU: |C n G| = iou (|C| + |G|) / (1 + iou). Ranking by raw
+    # coverage put big candidates first (on 00002046 all 25 tries were shapes that
+    # cover the missed pins but spill well outside the part), so coverage is
+    # weighted by precision and candidates mostly outside the input are skipped.
+    gvol = None
+    try:
+        gm = _iou._cached_manifold(os.path.join(output_folder, '_greedy_gt_cached.stl'), normalize=True)
+        if gm is not None:
+            gvol = float(gm.volume() if callable(getattr(gm, 'volume', None)) else gm.get_volume())
+    except Exception:
+        gvol = None
+    if not gvol:
+        try:
+            gvol = abs(float(_iou.normalize_mesh(gt_mesh.copy()).volume)) or None
+        except Exception:
+            gvol = None
+
+    def _precision(c):
+        v, r = c.get('volume') or 0.0, c.get('individual_iou') or 0.0
+        if not gvol or v <= 0:
+            return 1.0
+        return float(min(1.0, r * (v + gvol) / (1 + r) / v))
+
+    min_prec = float(os.environ.get("CADFIT_COVERAGE_MIN_PRECISION") or 0.5)
+    used = {g['candidate_id'] for g in groups}
+    trees = {}
+    for c in pool:
+        if c['candidate_id'] in used or c.get('type') == 'neg' or c.get('op') == 'cut':
+            continue
+        sp = c.get('stl_path')
+        if not sp or not os.path.exists(sp):
+            continue
+        c['_precision'] = _precision(c)
+        if c['_precision'] < min_prec:
+            continue
+        try:
+            trees[c['candidate_id']] = (c, cKDTree(_surface_pts(trimesh.load(sp, force='mesh'), 20000, seed=2)))
+        except Exception:
+            continue
+
+    def _ranked(dcur):
+        missed = gt_pts[dcur > tau]
+        if len(missed) < min_cover:
+            return []
+        out = []
+        for cid, (c, tr) in trees.items():
+            n = int((tr.query(missed, distance_upper_bound=tau)[0] < tau).sum())
+            if n >= min_cover:
+                out.append((n * c['_precision'], n, cid))
+        return sorted(out, reverse=True)
+
+    cur_d, cur_p99, cur, tried, kept = d, p99, iou0, set(), 0
+    while len(tried) < max_tries:
+        ranked = [r for r in _ranked(cur_d) if r[2] not in tried]
+        if not ranked:
+            break
+        _, n_cov, cid = ranked[0]
+        tried.add(cid)
+        c = trees[cid][0]
+        try:
+            t_iou, _ = run_instruction_groups(groups + [c], gt_mesh, output_folder, "cov_test", alpha)
+            t_d = _dist("cov_test")
+        except Exception as e:
+            print(f"  cand {cid} ({c['type']}, sketch {c['sketch_idx']}): build failed ({e})")
+            continue
+        t_p99 = float(np.percentile(t_d, 99))
+        ok = t_iou >= iou0 - slack and t_p99 <= cur_p99 * (1 - min_gain)
+        print(f"  cand {cid} ({c['type']}, sketch {c['sketch_idx']}, covers {n_cov}, precision {c['_precision']:.2f}): "
+              f"IoU {t_iou:.6f} p99 {t_p99:.4f} -> {'kept' if ok else 'rejected'}")
+        if ok:
+            groups = groups + [c]
+            cur_d, cur_p99, cur = t_d, t_p99, t_iou
+            kept += 1
+    log_event("prune_phase", phase="coverage", duration=time.time() - t0, tried=len(tried), kept=kept,
+              p99_before=p99, p99_after=cur_p99, iou_before=float(iou0), iou_after=float(cur))
+    print(f"  Coverage pass: kept {kept}/{len(tried)}; p99 {p99:.4f} -> {cur_p99:.4f}, IoU {iou0:.6f} -> {cur:.6f}")
+    return groups, cur
+
+
 def greedy_iou_based_pruning(precomp, gt_mesh, output_folder="search", alpha=0.01, batch_removal=False, num_workers: int = 15,
                              fast_prune: bool = False, cache_volumes: bool = False,
                              persistent_pool: bool = False, cache_solids: bool = False, cut_pool=None,
@@ -2645,6 +2777,9 @@ def greedy_iou_based_pruning(precomp, gt_mesh, output_folder="search", alpha=0.0
 
     # Filter out candidates with negligible volume (< 1e-4) to avoid division by zero
     original_count = len(extrusion_candidates)
+    # The coverage pass draws on the small candidates this filter drops, so with
+    # it on they are kept aside (and saved with the rest) rather than discarded.
+    coverage_pool = [c for c in extrusion_candidates if c['individual_iou'] > 0] if _coverage_enabled() else []
     extrusion_candidates = [c for c in extrusion_candidates if c['individual_iou'] >= 1e-2]
     filtered_count = original_count - len(extrusion_candidates)
     if filtered_count > 0:
@@ -2885,6 +3020,10 @@ def greedy_iou_based_pruning(precomp, gt_mesh, output_folder="search", alpha=0.0
 
 
     log_event("prune_phase", phase="backward", duration=time.time() - _t_phase, selected=len(final_groups))
+
+    if _coverage_enabled():
+        final_groups, best_iou = coverage_pass(final_groups, coverage_pool, gt_mesh, output_folder, alpha, best_iou)
+        extrusion_candidates = coverage_pool
 
     if cut_pool and _cut_phase_enabled() and _exact_union_enabled() and _cache_solids_enabled():
         print(f"\nCut phase over {len(cut_pool)} candidate tools...")

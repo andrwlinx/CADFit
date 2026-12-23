@@ -41,6 +41,8 @@ flags_for() {
     v2)      echo "--persistent-cq --exact-union --cut-phase --event-slices --detect-directions --translation-max-points 400 --beam 4 --section-extrude --exec-verify --section-original --score-original --shared-fixes" ;;
     # v3 = v2 + extrusion ends from the part's cap planes, swept on a finer grid (2026-10-26).
     v3)      echo "--persistent-cq --exact-union --cut-phase --event-slices --detect-directions --translation-max-points 400 --beam 4 --section-extrude --exec-verify --section-original --score-original --shared-fixes --precise-extents" ;;
+    # v3cov = v3 + coverage-aware additions after the greedy (CADFIT_COVERAGE_GREEDY, 2026-12-16).
+    v3cov)   echo "--persistent-cq --exact-union --cut-phase --event-slices --detect-directions --translation-max-points 400 --beam 4 --section-extrude --exec-verify --section-original --score-original --shared-fixes --precise-extents" ;;
     # v4 = v3 + silhouette trim of the delivered program (2026-10-26).
     v4)      echo "--persistent-cq --exact-union --cut-phase --event-slices --detect-directions --translation-max-points 400 --beam 4 --section-extrude --exec-verify --section-original --score-original --shared-fixes --precise-extents --silhouette-trim" ;;
     # Released CADFit (upstream fb31f63, amendment 2026-11-17): no method flags; --keep-history only
@@ -77,6 +79,7 @@ run_part() {  # <arm> <part>
   echo "[$(date +%T)] start $arm/$part"
   # dx isolates execution-verified delivery: stock revolve axes (no origin fix).
   if [ "$arm" = dx ]; then export CADFIT_FIX_REVOLVE_ORIGIN=0; else unset CADFIT_FIX_REVOLVE_ORIGIN; fi
+  if [ "$arm" = v3cov ]; then export CADFIT_COVERAGE_GREEDY=1; else unset CADFIT_COVERAGE_GREEDY; fi
   # Per-part log: concurrent parts would interleave in one file.
   mkdir -p "$OUT/logs"
   # The released code has no --seed: its seeding patch (bench/d0_seed.patch) reads CADFIT_SEED.
