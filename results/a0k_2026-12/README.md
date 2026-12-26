@@ -53,8 +53,8 @@ the program still builds valid, p99 drops and IoU stays within 0.003. ORCD:
 `bench/detail_recovery_batch.sh` (10 parts per array task, 24 GB; 96 GB for the retries).
 - All 296 scored parts: mean gated IoU 0.690 -> 0.702, median hd_in 0.141 -> 0.118, median p99
   0.084 -> 0.066; p99 better on 60, worse on none. One IoU drop > 0.01 (00001147, gated 0.819 -> 0.769,
-  program unchanged: CAD rebuild variance). 25 fall back to v3 (11 failed even at 96 GB, the rest
-  have no CAD program).
+  program unchanged: CAD rebuild variance). 25 fall back to v3 (11 failed even at 96 GB; 14 were
+  skipped because v3 saved their program as `best_greedy_parallel.py`).
 
 **Fix 2, coverage-aware greedy** (`coverage_pass` in `cadquery_ops.py`, opt-in with
 `CADFIT_COVERAGE_GREEDY=1`, arm `v3cov`). After the greedy and its backward pass, adds unused
@@ -90,6 +90,7 @@ reruns without a result (00000253, 00000326, 00000558, 00000861, 00001442), keep
 - 296 parts: mean gated IoU 0.702, median hd_in 0.118 -> 0.113, median p99 0.066 -> 0.064; p99 better
   than v3 on 71 (fix 1: 60), worse on none.
 - 00000607: p99 0.434 -> 0.003, IoU 0.994 -> 0.987.
+  The missed piece is a thin lattice; the slabs cover it but fill its holes, which hd_in does not see.
 - 00002467 shows IoU 0.744 -> 0.621. This is a judge artifact: see below.
 
 **Fix 2, second version**. Only missed points outside the current model count (closes the known gap), a
@@ -113,3 +114,4 @@ winding number. A result that switches between the exact and Monte Carlo paths c
 
 Files: `a0k_scores_fix1_sheet.json` (115 reruns), `a0k_scores_fix2v2_coverage.json`; both in `fix_comparison.txt`.
 Parts stopped inside EXEC-VERIFY were finished with `bench/finish_exec_verify.py`.
+Figures: `figures/` (scripts in the cadfitpp repo).
