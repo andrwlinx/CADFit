@@ -1,0 +1,44 @@
+"""detail_recovery sheet mode: a thin bent strip that no single prism fits."""
+import os
+import sys
+
+import numpy as np
+import trimesh
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import detail_recovery as dr  # noqa: E402
+
+
+def _bent_strip(t=0.01):
+    a = trimesh.creation.box((1.0, 0.1, t))
+    b = trimesh.creation.box((1.0, 0.1, t))
+    b.apply_translation((0.5, 0, 0))
+    b.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 3, (0, 1, 0)))
+    b.apply_translation((0.5, 0, 0))
+    return trimesh.util.concatenate([a, b])
+
+
+def test_sheet_covers_bent_strip_without_padding():
+    m = _bent_strip()
+    P, _ = trimesh.sample.sample_surface(m, 4000, seed=0)
+    slabs = dr.fit_sheet(P, m)
+    assert slabs
+    # Thin: no slab is thicker than a sheet patch may be, i.e. PAD was not added.
+    assert all(s['hi'] - s['lo'] <= dr.SHEET_THICK for s in slabs)
+    # And together they lie over nearly the whole strip.
+    Q = np.concatenate([dr._prism_points(s, n=3000) for s in slabs])
+    from scipy.spatial import cKDTree
+    assert np.percentile(cKDTree(Q).query(P)[0], 95) < 0.05
+
+
+def test_sheet_rejects_a_solid_block():
+    m = trimesh.creation.box((1.0, 0.8, 0.6))
+    P, _ = trimesh.sample.sample_surface(m, 3000, seed=0)
+    for s in dr.fit_sheet(P, m):  # only faces of the block may be covered, never its inside
+        assert s['hi'] - s['lo'] <= dr.SHEET_THICK
+
+
+def test_prism_padding_unchanged():
+    P = np.random.default_rng(0).uniform(-0.5, 0.5, (500, 3))
+    p, q = dr._prism(P, np.array([0, 0, 1.0])), dr._prism(P, np.array([0, 0, 1.0]), pad=0.0)
+    assert np.isclose((p['hi'] - p['lo']) - (q['hi'] - q['lo']), 2 * dr.PAD)

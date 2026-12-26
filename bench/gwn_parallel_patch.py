@@ -29,7 +29,7 @@ NEW = '''    T = mesh.triangles
     chunk = max(1, max_elems // max(len(T), 1))
     out = np.zeros(len(Q))
     procs = int(os.environ.get('CADFIT_GWN_PROCS', '1'))
-    if procs > 1 and len(T) > 1_000_000:
+    if procs > 1 and len(T) > int(os.environ.get('CADFIT_GWN_MIN_TRI', '1000000')):
         # Same chunks, same expression, evaluated by forked workers: identical values.
         global _GWN_SHARED
         import multiprocessing as mp

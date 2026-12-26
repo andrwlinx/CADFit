@@ -866,7 +866,10 @@ def run_analysis_steps(stl_path, output_folder, n_slices=5, delta=0.05, normaliz
     cmd7.extend(["--alpha", str(alpha)])
     if greedy_args:
         cmd7.extend(greedy_args)
-    if not run_command(cmd7, "Greedy CAD reconstruction", timeout=3000):
+    # The coverage pass (at most CADFIT_COVERAGE_MAX_S, default 600 s, plus the try in progress)
+    # gets its own time, so it cannot use up the search's.
+    limit = 3000 + (900 if os.environ.get('CADFIT_COVERAGE_GREEDY') == '1' else 0)
+    if not run_command(cmd7, "Greedy CAD reconstruction", timeout=limit):
         return False
     
     return True

@@ -11,6 +11,8 @@ runs after delivery, on the CadQuery program and the input mesh:
   2. group missed points into connected pieces (radius graph);
   3. per piece, fit a prism: the convex hull of the points projected along one of
      a few axes (the piece's principal axes and x/y/z), extruded over their span.
+     A thin bent piece that no prism fits (a strip, a tab) is split into flat
+     patches, each a thin slab along its own normal (sheet mode, fit_sheet).
      A piece outside the CAD solid is missing material (union the prism; its
      interior must be filled in the input). A piece inside the CAD solid is a
      missed hole or pocket (cut the prism; its interior must be empty in the
@@ -52,6 +54,14 @@ PAD = 0.004         # prism overrun at both ends so it fuses with the body it to
 MIN_THICK = 0.008   # thinner prisms are padded to this
 IOU_SLACK = 0.003
 MAX_PIECES = 12
+# Sheet mode, for thin bent pieces (a strip or tab) that no single prism fits:
+SHEET_THICK = 0.02       # a patch at most this thick along its own normal is a sheet patch
+                         # (slabs are not padded: on 00000607 PAD cost 0.012 IoU, p99 the same)
+SHEET_NEAR = 0.012       # slab points this close to the input surface lie on the sheet
+SHEET_MAX_DEPTH = 6      # up to 64 patches
+SHEET_MIN_POINTS = 30
+SHEET_IOU_SLACK = 0.01   # the soup judge often reads a thin open sheet as empty, so a slab
+                         # filling it costs IoU it cannot see; hd_in still has to drop
 
 
 def _frame(a):
@@ -61,7 +71,7 @@ def _frame(a):
     return u, np.cross(a, u)
 
 
-def _prism(P, a):
+def _prism(P, a, pad=None):
     """Convex-hull prism of points P along axis a: (origin, a, u, 2D polygon, height) or None."""
     u, v = _frame(a)
     s = P @ a
@@ -73,7 +83,8 @@ def _prism(P, a):
     poly = q[hull.vertices]
     if hull.volume < 1e-6:  # 2D hull area
         return None
-    lo, hi = s.min() - PAD, s.max() + PAD
+    pad = PAD if pad is None else pad
+    lo, hi = s.min() - pad, s.max() + pad
     if hi - lo < MIN_THICK:
         m = 0.5 * (lo + hi); lo, hi = m - MIN_THICK / 2, m + MIN_THICK / 2
     return dict(a=a, u=u, v=v, poly=poly, lo=float(lo), hi=float(hi), area=float(hull.volume))
@@ -144,6 +155,29 @@ def fit_piece(P, mode, occ, depth=0):
         return []
     side = (P - c) @ Vt[0] > 0  # split across the long axis, refit both halves
     return fit_piece(P[side], mode, occ, depth + 1) + fit_piece(P[~side], mode, occ, depth + 1)
+
+
+def fit_sheet(P, gt, depth=0):
+    """Thin slabs covering a thin, possibly bent piece: split it along its long axis
+    until each patch is flat (at most SHEET_THICK across along its own normal), and
+    fit each with a prism along that normal. Checked by distance to the input surface
+    rather than by occupancy, since the winding number of a thin open sheet is near 0
+    (on 00000607 every prism over the strip read 2-3% filled)."""
+    c = P.mean(0)
+    _, _, Vt = np.linalg.svd(P - c, full_matrices=False)
+    pr = _prism(P, Vt[2], pad=0.0)
+    if pr is not None and pr['hi'] - pr['lo'] <= SHEET_THICK:
+        Q = _prism_points(pr)
+        if len(Q) >= 50:
+            dist = trimesh.proximity.closest_point(gt, Q)[1]
+            spill = float((dist > max(SHEET_NEAR, 0.5 * (pr['hi'] - pr['lo']))).mean())
+            if spill <= MAX_SPILL:
+                pr['spill'] = spill
+                return [pr]
+    if depth >= SHEET_MAX_DEPTH or len(P) < 2 * SHEET_MIN_POINTS:
+        return []
+    side = (P - c) @ Vt[0] > 0
+    return fit_sheet(P[side], gt, depth + 1) + fit_sheet(P[~side], gt, depth + 1)
 
 
 def missed_pieces(gt, cad, occ, n=N_SAMPLES, seed=0):
@@ -226,8 +260,10 @@ def recover(gt_path, prog_path, out_path, iou_fn=None, log=print):
     log(f"  base iou={cur['iou']:.4f} hd={cur['hd']:.3f} p99={cur['p99']:.3f}; {len(pieces)} missed pieces")
     k = 0
     for pc in pieces:
-        prisms = fit_piece(pc['points'], pc['mode'], occ)
-        entry = dict(n=pc['n'], mode=pc['mode'], dmax=round(pc['dmax'], 3), prisms=len(prisms), kept=False)
+        prisms, sheet = fit_piece(pc['points'], pc['mode'], occ), False
+        if not prisms and pc['mode'] == 'add':
+            prisms, sheet = fit_sheet(pc['points'], gt), True
+        entry = dict(n=pc['n'], mode=pc['mode'], sheet=sheet, dmax=round(pc['dmax'], 3), prisms=len(prisms), kept=False)
         if not prisms:
             entry['why'] = 'no prism within spill limit'
             rec['pieces'].append(entry); continue
@@ -244,12 +280,12 @@ def recover(gt_path, prog_path, out_path, iou_fn=None, log=print):
             rec['pieces'].append(entry); continue
         new = evaluate(gt_path, gt, stl, iou_fn)
         entry.update(iou=round(new['iou'], 4), p99=round(new['p99'], 4), hd=round(new['hd'], 4))
-        if new['p99'] < cur['p99'] - 1e-4 and new['iou'] >= cur['iou'] - IOU_SLACK:
+        if new['p99'] < cur['p99'] - 1e-4 and new['iou'] >= cur['iou'] - (SHEET_IOU_SLACK if sheet else IOU_SLACK):
             code, cur, entry['kept'] = trial, new, True
         else:
             entry['why'] = 'no gain'
         rec['pieces'].append(entry)
-        log(f"  piece n={pc['n']} {pc['mode']} prisms={len(prisms)}: "
+        log(f"  piece n={pc['n']} {pc['mode']}{' sheet' if sheet else ''} prisms={len(prisms)}: "
             f"iou={new['iou']:.4f} p99={new['p99']:.3f} -> {'kept' if entry['kept'] else entry['why']}")
     rec['after'] = cur
     rec['seconds'] = round(time.time() - t0, 1)

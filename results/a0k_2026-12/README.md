@@ -52,7 +52,7 @@ convex-hull prism (added if the region is outside the CAD, cut if inside), and k
 the program still builds valid, p99 drops and IoU stays within 0.003. ORCD:
 `bench/detail_recovery_batch.sh` (10 parts per array task, 24 GB; 96 GB for the retries).
 - All 296 scored parts: mean gated IoU 0.690 -> 0.702, median hd_in 0.141 -> 0.118, median p99
-  0.084 -> 0.066; p99 better on 60, worse on none. One IoU drop > 0.01 (00001147, 0.777 -> 0.769,
+  0.084 -> 0.066; p99 better on 60, worse on none. One IoU drop > 0.01 (00001147, gated 0.819 -> 0.769,
   program unchanged: CAD rebuild variance). 25 fall back to v3 (11 failed even at 96 GB, the rest
   have no CAD program).
 
@@ -80,4 +80,36 @@ Group B (p99 / gated IoU; f2+f1 = fix 1 applied to the first fix-2 test run):
 | 00002322 | 0.565 / 0.898 | 0.114 / 0.923 | 0.189 / 0.909 | 0.114 / 0.910 |
 | 00002361 | 0.311 / 0.900 | 0.029 / 0.913 | 0.042 / 0.911 | 0.029 / 0.916 |
 
-00000607 (thin bent strip) is not fixed by either: no prism fits it.
+00000607 (thin bent strip) is not fixed by either: no prism fits it. Sheet mode below fixes it.
+
+## Update (2026-12-26)
+**Fix 1 + sheet mode** (`fit_sheet` in `detail_recovery.py`). A missed piece no prism fits is split into flat
+patches, each a thin slab along its own normal, checked by distance to the input surface (an open sheet
+has winding number near 0). A sheet may cost up to 0.01 IoU. Rerun on 115 parts; the other parts, and 5
+reruns without a result (00000253, 00000326, 00000558, 00000861, 00001442), keep their fix 1 result.
+- 296 parts: mean gated IoU 0.702, median hd_in 0.118 -> 0.113, median p99 0.066 -> 0.064; p99 better
+  than v3 on 71 (fix 1: 60), worse on none.
+- 00000607: p99 0.434 -> 0.003, IoU 0.994 -> 0.987.
+- 00002467 shows IoU 0.744 -> 0.621. This is a judge artifact: see below.
+
+**Fix 2, second version**. Only missed points outside the current model count (closes the known gap), a
+candidate must build as a valid CadQuery solid, and the pass has a time budget
+(`CADFIT_COVERAGE_MAX_S`, 600 s). The budget was added after the main run; only the reruns of 00000390,
+00000836 and 00001950 used it.
+- 138 parts with scores: mean gated IoU 0.590 (v3) / 0.592 (first version) / 0.613; median p99 0.208 /
+  0.144 / 0.147. The IoU gain over the first version comes entirely from
+  parts whose CAD was invalid and is now valid (e.g. 00001478); on the other parts mean IoU is slightly lower.
+- It did not reduce the regressions: against v3, p99 is worse on 14 (first version: 7) and IoU drops
+  > 0.01 on 20 (first version: 15). In 14 of the 20 a main CAD variant has invalid or empty geometry, 1
+  crashed, 1 timed out, 4 have no build error. So it stays opt-in.
+- Taking the run with the better IoU per part (ties within 0.01 by p99) gives IoU 0.629, median p99
+  0.144, p99 worse on 2. This needs both runs.
+- 00002046 is unchanged (fix 1 handles it), and 00001950 now equals v3 (first version: p99 0.377).
+- Pending: final scores of 00000390 and 00000836. No score: 00000203, 00000546.
+
+**Judge caveat** (not changed). For watertight inputs, the Monte Carlo path of `robust_iou` tests inside/outside with
+ray casting, which is wrong on some meshes. On 00002467 the two programs score 0.751 and 0.750 with the
+winding number. A result that switches between the exact and Monte Carlo paths can show a false IoU change.
+
+Files: `a0k_scores_fix1_sheet.json` (115 reruns), `a0k_scores_fix2v2_coverage.json`; both in `fix_comparison.txt`.
+Parts stopped inside EXEC-VERIFY were finished with `bench/finish_exec_verify.py`.

@@ -1,4 +1,4 @@
-"""Per-part comparison of the two detail fixes on abc0000 against v3 (results/a0k_2026-12/fix_comparison.txt).
+"""Per-part comparison of the detail fixes on abc0000 against v3 (results/a0k_2026-12/fix_comparison.txt).
 Parts a fix did not produce fall back to v3, which is what would be delivered.
   python bench/analysis/a0k_fix_compare.py"""
 import json, glob, statistics as st
@@ -40,4 +40,25 @@ f = lambda r, k: f"{r[k]:.3f}" if ok(r) and r.get(k) is not None else "  -  "
 print("\nGroup B       p99: v3   fix1  fix2  f2+f1 | IoU: v3   fix1  fix2  f2+f1")
 for p in B:
     rs = [v3.get(p), dr.get(p), c2.get(p), cd.get(p)]
+    print(p, "    ", " ".join(f(r, 'hd_in_p99') for r in rs), "|", " ".join(f(r, 'iou_cad_gated') for r in rs))
+
+# 2026-12-26: fix 1 with sheet mode, and fix 2 with the outside-the-model test + valid-solid check
+sh, c3 = load('results/a0k_2026-12/a0k_scores_fix1_sheet.json'), load('results/a0k_2026-12/a0k_scores_fix2v2_coverage.json')
+f1s = {p: (sh[p] if ok(sh.get(p)) else dr.get(p)) for p in allp}  # parts not rerun, or failed, keep fix 1
+print("\n== fix 1 + sheet mode, all scored parts")
+summary('v3', v3, allp); summary('v3 + fix1', dr, allp)
+w = summary('v3 + fix1 + sheet', f1s, allp)
+print("IoU drops:", [(p, round(G(v3[p]),3), round(G(dr.get(p)),3), round(G(f1s[p]),3)) for p in w[1]], "(v3, fix1, fix1+sheet)")
+print("p99 worse:", w[0], "| sheet rerun without a result:", sorted(set(dr) & set(sh) - {p for p in sh if ok(sh[p])}))
+both = [p for p in c2p if ok(c3.get(p))]
+print("\n== fix 2, second version: parts with a score for v3 and the new run")
+summary('v3', v3, both); summary('fix2 first version', c2, both)
+w3 = summary('fix2 second version', c3, both)
+summary('better IoU of v3 / fix2 v2', {p: max(v3[p], c3[p], key=lambda r: (round(G(r), 2), -P(r))) for p in both}, both)
+print("not scored:", [p for p in c2p if p not in both])
+print("IoU drops:", [(p, round(G(v3[p]),3), round(G(c3[p]),3)) for p in w3[1]])
+print("p99 worse:", [(p, round(P(v3[p]),3), round(P(c3[p]),3)) for p in w3[0]])
+print("\nGroup B       p99: v3   fix1+sheet  fix2v2 | IoU: v3   fix1+sheet  fix2v2")
+for p in B:
+    rs = [v3.get(p), f1s.get(p), c3.get(p)]
     print(p, "    ", " ".join(f(r, 'hd_in_p99') for r in rs), "|", " ".join(f(r, 'iou_cad_gated') for r in rs))

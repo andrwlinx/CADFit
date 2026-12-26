@@ -2497,6 +2497,11 @@ def _surface_pts(mesh, n, seed=0):
     return np.asarray(pts)
 
 
+# The pass runs inside the search step, which run_pipeline.py stops at a fixed limit: on 00000836
+# it took 1265 s of the 3000 s, the step was killed and the part fell back to a crude model.
+COVERAGE_MAX_S = float(os.environ.get('CADFIT_COVERAGE_MAX_S', '600'))
+
+
 def coverage_pass(groups, pool, gt_mesh, output_folder, alpha, cur_iou,
                   tau=0.03, slack=None, min_gain=0.05, max_tries=None, min_cover=20):
     """Coverage-aware additions after the IoU greedy (CADFIT_COVERAGE_GREEDY=1).
@@ -2522,17 +2527,31 @@ def coverage_pass(groups, pool, gt_mesh, output_folder, alpha, cur_iou,
 
     def _dist(suffix):
         m = trimesh.load(f'{output_folder}/greedy_{suffix}.stl', force='mesh')
-        return cKDTree(_surface_pts(m, 200000, seed=1)).query(gt_pts, workers=-1)[0]
+        return cKDTree(_surface_pts(m, 200000, seed=1)).query(gt_pts, workers=-1)[0], m
+
+    def _addable(dcur, mesh):
+        # Missed input points outside the current model. A missed point inside it is
+        # overfill (a hole or pocket the model filled), which no addition can fix;
+        # counting those made every try on 00002046 a shape that changed nothing.
+        far = dcur > tau
+        if far.any():
+            try:
+                from gwn_repair import _gwn_fast
+                far[np.flatnonzero(far)[_gwn_fast(mesh, gt_pts[far]) > 0.5]] = False
+            except Exception as e:  # noqa: BLE001 (fall back to all missed points)
+                print(f"  Coverage pass: inside test failed ({e}); counting all missed points")
+        return far
 
     try:
         iou0, _ = run_instruction_groups(groups, gt_mesh, output_folder, "cov_base", alpha)
-        d = _dist("cov_base")
+        d, base_mesh = _dist("cov_base")
     except Exception as e:
         print(f"  Coverage pass skipped: base build failed ({e})")
         return groups, cur_iou
     p99 = float(np.percentile(d, 99))
+    add_mask = _addable(d, base_mesh)
     print(f"\nCoverage pass: IoU {iou0:.6f}, input->recon p99 {p99:.4f}, max {d.max():.4f}, "
-          f"{int((d > tau).sum())}/{len(d)} input points beyond {tau}")
+          f"{int((d > tau).sum())}/{len(d)} input points beyond {tau}, {int(add_mask.sum())} of them outside the model")
 
 
     # Precision of each candidate (share of its volume inside the input), from its
@@ -2576,8 +2595,25 @@ def coverage_pass(groups, pool, gt_mesh, output_folder, alpha, cur_iou,
         except Exception:
             continue
 
-    def _ranked(dcur):
-        missed = gt_pts[dcur > tau]
+    def _valid_solid(c):
+        # The pass judges candidates on meshes, but the delivered program is CadQuery:
+        # three parts came out of the first run with CAD that does not build or is
+        # not OCC-valid. Build the candidate alone and require a valid solid.
+        lines = ["import cadquery as cq", "import math"] + _group_solid_code(c, "cov_solid", "cv") + [
+            "_s = cov_solid.val() if isinstance(cov_solid, cq.Workplane) else cov_solid",
+            "assert _s is not None and not _s.isNull() and _s.Solids() and _s.isValid() and all(x.isValid() for x in _s.Solids())",
+            f"cq.exporters.export(cov_solid, {output_folder + '/greedy_cov_valid.stl'!r})"]
+        try:
+            os.remove(f'{output_folder}/greedy_cov_valid.stl')
+        except OSError:
+            pass
+        try:
+            return bool(execute_cadquery_script("\n".join(lines), f'{output_folder}/greedy_cov_valid.stl'))
+        except Exception:  # noqa: BLE001
+            return False
+
+    def _ranked(mask):
+        missed = gt_pts[mask]
         if len(missed) < min_cover:
             return []
         out = []
@@ -2589,15 +2625,21 @@ def coverage_pass(groups, pool, gt_mesh, output_folder, alpha, cur_iou,
 
     cur_d, cur_p99, cur, tried, kept = d, p99, iou0, set(), 0
     while len(tried) < max_tries:
-        ranked = [r for r in _ranked(cur_d) if r[2] not in tried]
+        if time.time() - t0 > COVERAGE_MAX_S:
+            print(f"  Coverage pass: time budget ({COVERAGE_MAX_S:.0f}s) used after {len(tried)} tries")
+            break
+        ranked = [r for r in _ranked(add_mask) if r[2] not in tried]
         if not ranked:
             break
         _, n_cov, cid = ranked[0]
         tried.add(cid)
         c = trees[cid][0]
+        if not _valid_solid(c):
+            print(f"  cand {cid} ({c['type']}, sketch {c['sketch_idx']}): not a valid CadQuery solid -> skipped")
+            continue
         try:
             t_iou, _ = run_instruction_groups(groups + [c], gt_mesh, output_folder, "cov_test", alpha)
-            t_d = _dist("cov_test")
+            t_d, t_mesh = _dist("cov_test")
         except Exception as e:
             print(f"  cand {cid} ({c['type']}, sketch {c['sketch_idx']}): build failed ({e})")
             continue
@@ -2608,6 +2650,7 @@ def coverage_pass(groups, pool, gt_mesh, output_folder, alpha, cur_iou,
         if ok:
             groups = groups + [c]
             cur_d, cur_p99, cur = t_d, t_p99, t_iou
+            add_mask = _addable(t_d, t_mesh)
             kept += 1
     log_event("prune_phase", phase="coverage", duration=time.time() - t0, tried=len(tried), kept=kept,
               p99_before=p99, p99_after=cur_p99, iou_before=float(iou0), iou_after=float(cur))
@@ -3022,7 +3065,10 @@ def greedy_iou_based_pruning(precomp, gt_mesh, output_folder="search", alpha=0.0
     log_event("prune_phase", phase="backward", duration=time.time() - _t_phase, selected=len(final_groups))
 
     if _coverage_enabled():
-        final_groups, best_iou = coverage_pass(final_groups, coverage_pool, gt_mesh, output_folder, alpha, best_iou)
+        try:
+            final_groups, best_iou = coverage_pass(final_groups, coverage_pool, gt_mesh, output_folder, alpha, best_iou)
+        except Exception as e:  # noqa: BLE001 (keep the greedy selection)
+            print(f"  Coverage pass failed ({type(e).__name__}: {e}); keeping the greedy selection")
         extrusion_candidates = coverage_pool
 
     if cut_pool and _cut_phase_enabled() and _exact_union_enabled() and _cache_solids_enabled():
