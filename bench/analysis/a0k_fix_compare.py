@@ -5,6 +5,7 @@ import json, glob, statistics as st
 def load(p): return next(iter(json.load(open(p)).values()))
 v3 = load('results/a0k_2026-12/a0k_scores.json')  # v3, all 300
 dr, c2, cd = load('results/a0k_2026-12/a0k_scores_fix1_detail_recovery.json'), load('results/a0k_2026-12/a0k_scores_fix2_coverage.json'), load('results/a0k_2026-12/a0k_scores_fix2_plus_fix1_test16.json')
+dr = {**dr, **load('results/a0k_2026-12/a0k_scores_fix1_14parts.json')}  # skipped by the main batch, run 2026-12-27
 G = lambda r: (r or {}).get('iou_cad_gated') or 0.0
 P = lambda r: (r or {}).get('hd_in_p99')
 H = lambda r: (r or {}).get('hd_in')

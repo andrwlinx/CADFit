@@ -108,6 +108,13 @@ candidate must build as a valid CadQuery solid, and the pass has a time budget
 - 00002046 is unchanged (fix 1 handles it), and 00001950 now equals v3 (first version: p99 0.377).
 - 00000836 (time budget, rerun): IoU 0.458 -> 0.686, p99 0.439 -> 0.063. No score: 00000203, 00000546.
 
+**The 14 skipped parts** (2026-12-27). Fix 1 with sheet mode was run on the 14 parts whose v3 program is named
+`best_greedy_parallel.py` (`a0k_scores_fix1_14parts.json`). p99 improves by more than 0.02 on 3 (00000455, 00001608,
+00002253: 1.632 -> 0.389), IoU drops on none. They now count in both the fix 1 and the sheet rows of `fix_comparison.txt`;
+the figures above are from before this run.
+- 296 parts: mean gated IoU 0.703, median hd_in 0.113, median p99 0.063; p99 better than v3 on 74, worse on
+  none. 11 parts still fall back to v3.
+
 **Judge caveat** (not changed). For watertight inputs, the Monte Carlo path of `robust_iou` tests inside/outside with
 ray casting, which is wrong on some meshes. On 00002467 the two programs score 0.751 and 0.750 with the
 winding number. A result that switches between the exact and Monte Carlo paths can show a false IoU change.

@@ -1,9 +1,9 @@
 == all scored parts
 v3                           n=296 fallback=  0 meanIoU(gated)=0.6903 median hd_in=0.141 median p99=0.084 p99 better=0 worse=0 IoU drop>0.01=0
-v3 + fix1                    n=296 fallback= 25 meanIoU(gated)=0.7020 median hd_in=0.118 median p99=0.066 p99 better=60 worse=0 IoU drop>0.01=1
+v3 + fix1                    n=296 fallback= 11 meanIoU(gated)=0.7025 median hd_in=0.118 median p99=0.066 p99 better=63 worse=0 IoU drop>0.01=1
 == fix #2 rerun set (p99>0.1 + test parts)
 v3                           n=142 fallback=  0 meanIoU(gated)=0.5846 median hd_in=0.308 median p99=0.219 p99 better=0 worse=0 IoU drop>0.01=0
-v3 + fix1                    n=142 fallback= 17 meanIoU(gated)=0.6059 median hd_in=0.255 median p99=0.167 p99 better=47 worse=0 IoU drop>0.01=0
+v3 + fix1                    n=142 fallback=  5 meanIoU(gated)=0.6067 median hd_in=0.255 median p99=0.167 p99 better=48 worse=0 IoU drop>0.01=0
 fix2 (v3cov, new ranking)    n=142 fallback=  6 meanIoU(gated)=0.5863 median hd_in=0.230 median p99=0.146 p99 better=60 worse=7 IoU drop>0.01=16
 
 fix1 IoU drops: ['00001147']
@@ -23,8 +23,8 @@ Group B       p99: v3   fix1  fix2  f2+f1 | IoU: v3   fix1  fix2  f2+f1
 
 == fix 1 + sheet mode, all scored parts
 v3                           n=296 fallback=  0 meanIoU(gated)=0.6903 median hd_in=0.141 median p99=0.084 p99 better=0 worse=0 IoU drop>0.01=0
-v3 + fix1                    n=296 fallback= 25 meanIoU(gated)=0.7020 median hd_in=0.118 median p99=0.066 p99 better=60 worse=0 IoU drop>0.01=1
-v3 + fix1 + sheet            n=296 fallback= 25 meanIoU(gated)=0.7023 median hd_in=0.113 median p99=0.064 p99 better=71 worse=0 IoU drop>0.01=2
+v3 + fix1                    n=296 fallback= 11 meanIoU(gated)=0.7025 median hd_in=0.118 median p99=0.066 p99 better=63 worse=0 IoU drop>0.01=1
+v3 + fix1 + sheet            n=296 fallback= 11 meanIoU(gated)=0.7028 median hd_in=0.113 median p99=0.063 p99 better=74 worse=0 IoU drop>0.01=2
 IoU drops: [('00001147', 0.819, 0.769, 0.769), ('00002467', 0.744, 0.744, 0.621)] (v3, fix1, fix1+sheet)
 p99 worse: [] | sheet rerun without a result: ['00000253', '00000326', '00000558', '00000861', '00001442']
 
