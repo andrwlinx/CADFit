@@ -97,16 +97,16 @@ reruns without a result (00000253, 00000326, 00000558, 00000861, 00001442), keep
 candidate must build as a valid CadQuery solid, and the pass has a time budget
 (`CADFIT_COVERAGE_MAX_S`, 600 s). The budget was added after the main run; only the reruns of 00000390,
 00000836 and 00001950 used it.
-- 138 parts with scores: mean gated IoU 0.590 (v3) / 0.592 (first version) / 0.613; median p99 0.208 /
+- 140 parts with scores: mean gated IoU 0.588 (v3) / 0.590 (first version) / 0.612; median p99 0.213 /
   0.144 / 0.147. The IoU gain over the first version comes entirely from
   parts whose CAD was invalid and is now valid (e.g. 00001478); on the other parts mean IoU is slightly lower.
 - It did not reduce the regressions: against v3, p99 is worse on 14 (first version: 7) and IoU drops
-  > 0.01 on 20 (first version: 15). In 14 of the 20 a main CAD variant has invalid or empty geometry, 1
+  > 0.01 on 20 (first version: 16). In 14 of the 20 a main CAD variant has invalid or empty geometry, 1
   crashed, 1 timed out, 4 have no build error. So it stays opt-in.
 - Taking the run with the better IoU per part (ties within 0.01 by p99) gives IoU 0.629, median p99
   0.144, p99 worse on 2. This needs both runs.
 - 00002046 is unchanged (fix 1 handles it), and 00001950 now equals v3 (first version: p99 0.377).
-- Pending: final scores of 00000390 and 00000836. No score: 00000203, 00000546.
+- 00000836 (time budget, rerun): IoU 0.458 -> 0.686, p99 0.439 -> 0.063. No score: 00000203, 00000546.
 
 **Judge caveat** (not changed). For watertight inputs, the Monte Carlo path of `robust_iou` tests inside/outside with
 ray casting, which is wrong on some meshes. On 00002467 the two programs score 0.751 and 0.750 with the

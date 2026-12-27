@@ -29,11 +29,11 @@ IoU drops: [('00001147', 0.819, 0.769, 0.769), ('00002467', 0.744, 0.744, 0.621)
 p99 worse: [] | sheet rerun without a result: ['00000253', '00000326', '00000558', '00000861', '00001442']
 
 == fix 2, second version: parts with a score for v3 and the new run
-v3                           n=138 fallback=  0 meanIoU(gated)=0.5895 median hd_in=0.306 median p99=0.208 p99 better=0 worse=0 IoU drop>0.01=0
-fix2 first version           n=138 fallback=  5 meanIoU(gated)=0.5922 median hd_in=0.230 median p99=0.144 p99 better=58 worse=7 IoU drop>0.01=15
-fix2 second version          n=138 fallback=  0 meanIoU(gated)=0.6125 median hd_in=0.230 median p99=0.147 p99 better=58 worse=14 IoU drop>0.01=20
-better IoU of v3 / fix2 v2   n=138 fallback=  0 meanIoU(gated)=0.6293 median hd_in=0.230 median p99=0.144 p99 better=53 worse=2 IoU drop>0.01=0
-not scored: ['00000203', '00000390', '00000546', '00000836']
+v3                           n=140 fallback=  0 meanIoU(gated)=0.5880 median hd_in=0.308 median p99=0.213 p99 better=0 worse=0 IoU drop>0.01=0
+fix2 first version           n=140 fallback=  5 meanIoU(gated)=0.5897 median hd_in=0.230 median p99=0.144 p99 better=60 worse=7 IoU drop>0.01=16
+fix2 second version          n=140 fallback=  0 meanIoU(gated)=0.6123 median hd_in=0.230 median p99=0.147 p99 better=60 worse=14 IoU drop>0.01=20
+better IoU of v3 / fix2 v2   n=140 fallback=  0 meanIoU(gated)=0.6289 median hd_in=0.230 median p99=0.144 p99 better=55 worse=2 IoU drop>0.01=0
+not scored: ['00000203', '00000546']
 IoU drops: [('00000045', 0.4, 0.389), ('00000108', 0.804, 0.551), ('00000294', 0.622, 0.329), ('00000326', 0.648, 0.329), ('00000381', 0.397, 0.366), ('00000409', 0.938, 0.889), ('00000537', 0.526, 0.388), ('00000596', 0.712, 0.603), ('00000676', 0.194, 0.163), ('00000839', 0.64, 0.531), ('00000916', 0.82, 0.582), ('00001290', 0.296, 0.155), ('00001359', 0.22, 0.174), ('00001379', 0.541, 0.523), ('00001442', 0.931, 0.909), ('00001458', 0.738, 0.565), ('00001619', 0.394, 0.381), ('00001753', 0.626, 0.602), ('00002359', 0.941, 0.929), ('00002528', 0.845, 0.573)]
 p99 worse: [('00000045', 0.132, 0.207), ('00000108', 0.201, 0.532), ('00000294', 0.179, 0.3), ('00000326', 0.188, 0.3), ('00000409', 0.124, 0.22), ('00000839', 0.328, 1.47), ('00000916', 0.187, 0.525), ('00001290', 0.737, 1.441), ('00001424', 0.114, 0.358), ('00001442', 0.157, 0.215), ('00001458', 0.103, 0.351), ('00001619', 0.351, 0.403), ('00002026', 0.249, 0.286), ('00002528', 0.114, 0.299)]
 
