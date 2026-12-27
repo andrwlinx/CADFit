@@ -53,7 +53,7 @@ the program still builds valid, p99 drops and IoU stays within 0.003. ORCD:
 `bench/detail_recovery_batch.sh` (10 parts per array task, 24 GB; 96 GB for the retries).
 - All 296 scored parts: mean gated IoU 0.690 -> 0.702, median hd_in 0.141 -> 0.118, median p99
   0.084 -> 0.066; p99 better on 60, worse on none. One IoU drop > 0.01 (00001147, gated 0.819 -> 0.769,
-  program unchanged: CAD rebuild variance). 25 fall back to v3 (11 failed even at 96 GB; 14 were
+  program unchanged: a judge artifact, see the judge caveat below). 25 fall back to v3 (11 failed even at 96 GB; 14 were
   skipped because v3 saved their program as `best_greedy_parallel.py`).
 
 **Fix 2, coverage-aware greedy** (`coverage_pass` in `cadquery_ops.py`, opt-in with
@@ -116,8 +116,13 @@ the figures above are from before this run.
   none. 11 parts still fall back to v3.
 
 **Judge caveat** (not changed). For watertight inputs, the Monte Carlo path of `robust_iou` tests inside/outside with
-ray casting, which is wrong on some meshes. On 00002467 the two programs score 0.751 and 0.750 with the
-winding number. A result that switches between the exact and Monte Carlo paths can show a false IoU change.
+ray casting, which is wrong on some meshes (overlapping bodies can count as empty). The exact path does not
+union overlapping bodies in the input, so their overlap counts twice. A result that switches between the two
+paths can show a false IoU change.
+- Rescored with one winding-number inside test (2026-12-27): 00001147 is 0.943 before and after (judge: 0.819 ->
+  0.769), 00002467 is 0.744 before and after (judge: 0.744 -> 0.621).
+- All 296 parts, final result: mean gated IoU 0.690 -> 0.703 with that test, and no part drops more than 0.01.
+  The other numbers in this file use the original judge.
 
 Files: `a0k_scores_fix1_sheet.json` (115 reruns), `a0k_scores_fix2v2_coverage.json`; both in `fix_comparison.txt`.
 Parts stopped inside EXEC-VERIFY were finished with `bench/finish_exec_verify.py`.
