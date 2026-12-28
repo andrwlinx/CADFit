@@ -63,3 +63,10 @@ print("\nGroup B       p99: v3   fix1+sheet  fix2v2 | IoU: v3   fix1+sheet  fix2
 for p in B:
     rs = [v3.get(p), f1s.get(p), c3.get(p)]
     print(p, "    ", " ".join(f(r, 'hd_in_p99') for r in rs), "|", " ".join(f(r, 'iou_cad_gated') for r in rs))
+
+# 2026-12-28: 70 parts rerun after the final_result fix (the added solids had not reached the delivered CAD)
+fx = {p: r for p, r in load('results/a0k_2026-12/a0k_scores_fix1_final_result_fix.json').items() if ok(r)}
+fin = {**f1s, **fx}
+print("\n== fix 1 + sheet mode, affected parts rerun after the final_result fix (final)")
+summary('v3', v3, allp); summary('before the rerun', f1s, allp); w = summary('final', fin, allp)
+print("rerun with a score:", len(fx), "| IoU drops:", w[1], "| p99 worse:", w[0])

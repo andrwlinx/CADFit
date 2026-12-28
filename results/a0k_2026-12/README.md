@@ -115,6 +115,16 @@ the figures above are from before this run.
 - 296 parts: mean gated IoU 0.703, median hd_in 0.113, median p99 0.063; p99 better than v3 on 74, worse on
   none. 11 parts still fall back to v3.
 
+**Bug fix and rerun** (2026-12-28). When a program ends in `final_result`, the added solids went into `result` and never
+reached the delivered CAD. This affected 70 parts. `detail_recovery.py` now sets `final_result` too, and those parts were
+rerun with sheet mode (`a0k_scores_fix1_final_result_fix.json`). 65 have a new score. 00000109, 00000453, 00001576 and
+00002383 ran out of memory and 00000992 has no v3 CAD that builds, so these 5 keep their earlier result. All figures above are
+from before this rerun.
+- 296 parts: mean gated IoU 0.703, median hd_in 0.111, median p99 0.061; p99 better than v3 on 88, worse on none.
+- 50 parts with the largest v3 hd_in: 27 improve by more than 1% of the part size, 20 do not change. On 10 of those 20
+  a solid is fitted to the farthest missing piece, but joining it to the body breaks the CAD.
+- With the winding-number test (see below): 0.690 -> 0.704, no part drops more than 0.01.
+
 **Judge caveat** (not changed). For watertight inputs, the Monte Carlo path of `robust_iou` tests inside/outside with
 ray casting, which is wrong on some meshes (overlapping bodies can count as empty). The exact path does not
 union overlapping bodies in the input, so their overlap counts twice. A result that switches between the two

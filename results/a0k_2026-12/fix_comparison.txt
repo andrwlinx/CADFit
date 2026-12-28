@@ -46,3 +46,9 @@ Group B       p99: v3   fix1+sheet  fix2v2 | IoU: v3   fix1+sheet  fix2v2
 00002046      0.524 0.148 0.524 | 0.900 0.913 0.900
 00002322      0.565 0.114 0.189 | 0.898 0.923 0.909
 00002361      0.311 0.029 0.042 | 0.900 0.913 0.911
+
+== fix 1 + sheet mode, affected parts rerun after the final_result fix (final)
+v3                           n=296 fallback=  0 meanIoU(gated)=0.6903 median hd_in=0.141 median p99=0.084 p99 better=0 worse=0 IoU drop>0.01=0
+before the rerun             n=296 fallback= 11 meanIoU(gated)=0.7028 median hd_in=0.113 median p99=0.063 p99 better=74 worse=0 IoU drop>0.01=2
+final                        n=296 fallback= 10 meanIoU(gated)=0.7034 median hd_in=0.111 median p99=0.061 p99 better=88 worse=0 IoU drop>0.01=2
+rerun with a score: 65 | IoU drops: ['00001147', '00002467'] | p99 worse: []

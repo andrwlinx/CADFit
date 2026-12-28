@@ -242,7 +242,8 @@ def recover(gt_path, prog_path, out_path, iou_fn=None, log=print):
         iou_fn = lambda g, r: score.soup_iou(g, r)['iou']  # noqa: E731
     gt = iou.normalize_mesh(trimesh.load(gt_path, force='mesh'))
     code = open(prog_path).read()
-    if 'final_result' in code:
+    has_final = 'final_result' in code  # then final_result is what gets delivered, not result
+    if has_final:
         code += '\nresult = final_result\n'
     tmp = tempfile.mkdtemp(prefix='dr_')
     base_stl = os.path.join(tmp, 'base.stl')
@@ -272,6 +273,8 @@ def recover(gt_path, prog_path, out_path, iou_fn=None, log=print):
             k += 1
             add += prism_code(pr, f'detail_{k}')
             add += f"result = result.{'union' if pc['mode'] == 'add' else 'cut'}(detail_{k})\n"
+        if has_final:
+            add += 'final_result = result\n'
         trial = code + '\n# detail recovery (detail_recovery.py)\n' + add if '# detail recovery' not in code else code + add
         stl = os.path.join(tmp, f'trial_{k}.stl')
         built, valid, err = build(trial, stl)
