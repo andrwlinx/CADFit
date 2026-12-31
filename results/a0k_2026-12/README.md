@@ -118,8 +118,8 @@ the figures above are from before this run.
 **Bug fix and rerun** (2026-12-28). When a program ends in `final_result`, the added solids went into `result` and never
 reached the delivered CAD. This affected 70 parts. `detail_recovery.py` now sets `final_result` too, and those parts were
 rerun with sheet mode (`a0k_scores_fix1_final_result_fix.json`). 65 have a new score. The other 5 keep their
-earlier result: on 00000453 the rerun found nothing that helped, 00000109 and 00002383 ran out of memory (also with 300 GB),
-00001576 crashed (a trial shape was never written to disk), and 00000992 has no v3 CAD that builds. All figures above are
+earlier result: on 00000453 and 00001576 the rerun found nothing that helped (on 00001576 every one of the 6 fitted solids
+made the CAD invalid), 00000109 and 00002383 ran out of memory (also with 300 GB), and 00000992 has no v3 CAD that builds. All figures above are
 from before this rerun.
 - 296 parts: mean gated IoU 0.703, median hd_in 0.111, median p99 0.061; p99 better than v3 on 88, worse on none.
 - 50 parts with the largest v3 hd_in: 27 improve by more than 1% of the part size, 20 do not change. On 9 of those 20

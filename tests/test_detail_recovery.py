@@ -70,3 +70,18 @@ def test_added_piece_reaches_final_result(tmp_path):
     # build() and bench/cad_replay.py deliver final_result when a program defines it
     rec, vol = _recover_pin(tmp_path, 'final_result = result\n')
     assert rec['after']['hd'] < 0.1 < rec['before']['hd'] and vol > 1.015
+
+
+def test_trial_that_writes_no_mesh_is_rejected(tmp_path, monkeypatch):
+    # CadQuery's STL export can write nothing without raising; that trial must be skipped, not crash the part
+    import cadquery as cq
+    real = cq.exporters.export
+
+    def export(shape, fname, *a, **k):
+        if not os.path.basename(fname).startswith('trial_'):
+            real(shape, fname, *a, **k)
+
+    monkeypatch.setattr(cq.exporters, 'export', export)
+    rec, vol = _recover_pin(tmp_path, '')
+    assert [p['kept'] for p in rec['pieces']] == [False] and 'no mesh' in rec['pieces'][0]['why']
+    assert rec['after'] == rec['before'] and np.isclose(vol, 1.0)  # the original CAD is delivered

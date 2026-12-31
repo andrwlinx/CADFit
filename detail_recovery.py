@@ -222,6 +222,8 @@ def build(code, out_stl):
         solids = shape.Solids()
         valid = bool(shape.isValid() and solids and all(s.isValid() for s in solids))
         cq.exporters.export(shape, out_stl, tolerance=1e-3, angularTolerance=0.1)
+        if not os.path.exists(out_stl) or os.path.getsize(out_stl) <= 84:  # 84 bytes: an STL with no triangles
+            return False, False, 'the export wrote no mesh'  # the exporter does not raise (00001576)
         return True, valid, None
     except Exception as e:  # noqa: BLE001
         return False, False, f'{type(e).__name__}: {str(e)[:200]}'
